@@ -1,14 +1,7 @@
-data "oci_objectstorage_namespace" "ns" {
-  compartment_id = var.compartment_ocid
-}
-
-resource "oci_objectstorage_bucket" "main_bucket" {
-  compartment_id = var.compartment_ocid
-  namespace      = data.oci_objectstorage_namespace.ns.namespace
-  name           = var.bucket_name
-  access_type    = "NoPublicAccess"
-  storage_tier   = "Standard"
-  versioning     = "Enabled"
+module "buckets" {
+  source           = "./buckets"
+  compartment_ocid = var.compartment_ocid
+  bucket_name      = var.bucket_name
 }
 
 resource "oci_identity_policy" "objectstorage_service_policy" {
@@ -19,18 +12,4 @@ resource "oci_identity_policy" "objectstorage_service_policy" {
   statements = [
     "Allow service objectstorage-eu-frankfurt-1 to manage object-family in tenancy where target.bucket.name='${var.bucket_name}'"
   ]
-}
-
-resource "oci_objectstorage_object_lifecycle_policy" "state_lifecycle" {
-  bucket    = oci_objectstorage_bucket.main_bucket.name
-  namespace = data.oci_objectstorage_namespace.ns.namespace
-
-  rules {
-    name        = "delete-after-30-days"
-    action      = "DELETE"
-    is_enabled  = true
-    target      = "previous-object-versions"
-    time_amount = 30
-    time_unit   = "DAYS"
-  }
 }
