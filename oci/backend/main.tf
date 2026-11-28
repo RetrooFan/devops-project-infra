@@ -10,3 +10,27 @@ resource "oci_objectstorage_bucket" "main_bucket" {
   storage_tier   = "Standard"
   versioning     = "Enabled"
 }
+
+resource "oci_identity_policy" "objectstorage_service_policy" {
+  compartment_id = var.compartment_ocid
+  name           = "objectstorage-frankfurt-service-policy"
+  description    = "Uprawnienia dla usługi Object Storage w regionie Frankfurt"
+
+  statements = [
+    "Allow service objectstorage-eu-frankfurt-1 to manage object-family in tenancy where target.bucket.name='${var.bucket_name}'"
+  ]
+}
+
+resource "oci_objectstorage_object_lifecycle_policy" "state_lifecycle" {
+  bucket    = oci_objectstorage_bucket.main_bucket.name
+  namespace = data.oci_objectstorage_namespace.ns.namespace
+
+  rules {
+    name        = "delete-after-30-days"
+    action      = "DELETE"
+    is_enabled  = true
+    target      = "previous-object-versions"
+    time_amount = 30
+    time_unit   = "DAYS"
+  }
+}
