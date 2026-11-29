@@ -19,7 +19,7 @@ jobs:
           'prod' || 'staging' }}
     strategy:
       matrix:
-        terraform-directory: [aws/backend, aws/infra]
+        terraform-directory: [aws/infra]
     env:
       AWS_REGION: eu-central-1
 
@@ -51,17 +51,7 @@ jobs:
         run: |
           cp terraform.tfvars.example terraform.tfvars
           sed -i 's/"region"/"${{ env.AWS_REGION }}"/g' terraform.tfvars
-          sed -i 's/"bucket_name"/"${{ secrets.TERRAFORM_BUCKET_NAME }}"/g' terraform.tfvars
           sed -i 's/"repository_name"/"${{ vars.TERRAFORM_REPOSITORY_NAME }}"/g' terraform.tfvars
-          sed -i 's/"github_org"/"${{ secrets.TERRAFORM_GITHUB_ORG }}"/g' terraform.tfvars
-          sed -i 's/"github_repo"/"${{ secrets.TERRAFORM_GITHUB_REPO }}"/g' terraform.tfvars
-          sed -i 's/"github_repo2"/"${{ secrets.TERRAFORM_GITHUB_REPO2 }}"/g' terraform.tfvars
-          sed -i 's/"github_env"/"${{ secrets.TERRAFORM_GITHUB_ENV }}"/g' terraform.tfvars
-
-      - name: Configure 'github_oidc.tf' file
-        working-directory: ${{ matrix.terraform-directory }}/iam
-        if: matrix.terraform-directory == 'aws/backend' && vars.ENVIRONMENT == 2
-        run: cp github_oidc.tf.example github_oidc.tf
 
       - name: Terraform Format
         working-directory: ${{ matrix.terraform-directory }}
