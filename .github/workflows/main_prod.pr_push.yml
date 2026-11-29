@@ -79,3 +79,15 @@ jobs:
         working-directory: ${{ matrix.terraform-directory }}
         if: github.event_name == 'push'
         run: terraform apply -auto-approve -input=false tfplan
+
+  # oci:
+  #   runs-on: ubuntu-latest
+  #   environment: >-
+  #     ${{ ((github.event_name == 'pull_request' && github.base_ref == 'prod') ||
+  #         (github.event_name == 'push' && github.ref_name == 'prod')) &&
+  #         'prod' || 'staging' }}
+  #   strategy:
+  #     matrix:
+  #       terraform-directory: [oci/backend]
+  #   env:
+  #     AWS_REGION: eu-frankfurt-1
