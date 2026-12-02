@@ -1,1 +1,2 @@
-region = "region"
+region           = "region"
+compartment_ocid = "compartment_ocid"
