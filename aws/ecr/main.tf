@@ -1,4 +1,4 @@
-resource "aws_ecr_repository" "node_app" {
+resource "aws_ecr_repository" "devops_project" {
   name                 = var.repository_name
   image_tag_mutability = "IMMUTABLE"
 
@@ -11,8 +11,8 @@ resource "aws_ecr_repository" "node_app" {
   }
 }
 
-resource "aws_ecr_lifecycle_policy" "node_app" {
-  repository = aws_ecr_repository.node_app.name
+resource "aws_ecr_lifecycle_policy" "devops_project" {
+  repository = aws_ecr_repository.devops_project.name
 
   policy = jsonencode({
     rules = [
