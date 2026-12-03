@@ -2,7 +2,7 @@ terraform {
   backend "oci" {
     bucket              = "bucket"
     namespace           = "namespace"
-    key                 = "terraform-states/backend.tfstate"
+    key                 = "terraform-states/infra.tfstate"
     region              = "region"
     auth                = "SecurityToken"
     config_file_profile = "DEFAULT"
