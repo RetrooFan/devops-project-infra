@@ -25,8 +25,8 @@ jobs:
 
     steps:
       - &show_environment
-        name: Show vars.ENVIRONMENT
-        run: echo ${{ vars.ENVIRONMENT }}
+        name: Show vars.ENV_NAME
+        run: echo ${{ vars.ENV_NAME }}
 
       - &checkout
         name: Checkout
@@ -46,7 +46,7 @@ jobs:
         working-directory: ${{ matrix.terraform-directory }}
         run: |
           cp backend.tf.example backend.tf
-          sed -i 's/"bucket"/"${{ secrets.TERRAFORM_BUCKET_NAME }}"/g' backend.tf
+          sed -i 's/"bucket"/"${{ vars.BUCKET_NAME }}-${{ vars.ENV_NAME }}"/g' backend.tf
           sed -i 's/"region"/"${{ env.AWS_REGION }}"/g' backend.tf
 
       - name: Configure 'terraform.tfvars' file
@@ -54,7 +54,7 @@ jobs:
         run: |
           cp terraform.tfvars.example terraform.tfvars
           sed -i 's/"region"/"${{ env.AWS_REGION }}"/g' terraform.tfvars
-          sed -i 's/"repository_name"/"${{ vars.TERRAFORM_REPOSITORY_NAME }}"/g' terraform.tfvars
+          sed -i 's/"repository_name"/"${{ vars.AWS_ECR_REPOSITORY_NAME }}-${{ vars.ENV_NAME }}"/g' terraform.tfvars
 
       - &terraform_format
         name: Terraform Format
@@ -101,8 +101,8 @@ jobs:
         uses: gtrevorrow/oci-token-exchange-action@e8b0200e63131e48bc425ea4abf99135201b1e40 # v2.0.0
         with:
           oidc_client_identifier: ${{ secrets.OCI_OIDC_CLIENT_IDENTIFIER }}
-          domain_base_url: ${{ secrets.OCI_DOMAIN_URL }}
-          oci_tenancy: ${{ secrets.OCI_TENANCY_OCID }}
+          domain_base_url: ${{ vars.OCI_DOMAIN_URL }}
+          oci_tenancy: ${{ vars.OCI_TENANCY_OCID }}
           oci_region: ${{ env.OCI_REGION }}
           oci_profile: 'DEFAULT'
 
@@ -110,8 +110,8 @@ jobs:
         working-directory: ${{ matrix.terraform-directory }}
         run: |
           cp backend.tf.example backend.tf
-          sed -i 's/"bucket"/"${{ secrets.TERRAFORM_BUCKET_NAME }}"/g' backend.tf
-          sed -i 's/"namespace"/"${{ secrets.OCI_NAMESPACE }}"/g' backend.tf
+          sed -i 's/"bucket"/"${{ vars.BUCKET_NAME }}-${{ vars.ENV_NAME }}"/g' backend.tf
+          sed -i 's/"namespace"/"${{ vars.OCI_NAMESPACE }}"/g' backend.tf
           sed -i 's/"region"/"${{ env.OCI_REGION }}"/g' backend.tf
 
       - name: Configure 'terraform.tfvars' file
@@ -119,7 +119,7 @@ jobs:
         run: |
           cp terraform.tfvars.example terraform.tfvars
           sed -i 's/"region"/"${{ env.OCI_REGION }}"/g' terraform.tfvars
-          sed -i 's/"compartment_ocid"/"${{ secrets.OCI_TENANCY_OCID }}"/g' terraform.tfvars
+          sed -i 's/"compartment_ocid"/"${{ vars.OCI_TENANCY_OCID }}"/g' terraform.tfvars
           sed -i 's/"nixos_image_26_05_aarch64_ocid"/"${{ vars.OCI_NIXOS_IMAGE_26_05_OCID }}"/g' terraform.tfvars
           sed -i 's/"main_vcn_prefix"/"${{ vars.MAIN_VCN_PREFIX }}"/g' terraform.tfvars
 
