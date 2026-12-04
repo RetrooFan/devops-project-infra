@@ -1,19 +1,19 @@
 resource "oci_core_vcn" "main_vcn" {
   cidr_block     = "${var.main_vcn_prefix}.0.0/16"
   compartment_id = var.compartment_ocid
-  display_name   = "main-vcn-${var.github_env}"
+  display_name   = "main-vcn-${var.env_name}"
   dns_label      = "mainvcn"
 }
 
 resource "oci_core_internet_gateway" "main_igw" {
   compartment_id = var.compartment_ocid
   vcn_id         = oci_core_vcn.main_vcn.id
-  display_name   = "main-igw-${var.github_env}"
+  display_name   = "main-igw-${var.env_name}"
 }
 
 resource "oci_core_default_route_table" "main_vcn_rt" {
   manage_default_resource_id = oci_core_vcn.main_vcn.default_route_table_id
-  display_name               = "main-vcn-rt-${var.github_env}"
+  display_name               = "main-vcn-rt-${var.env_name}"
 
   route_rules {
     destination       = "0.0.0.0/0"
@@ -24,7 +24,7 @@ resource "oci_core_default_route_table" "main_vcn_rt" {
 
 resource "oci_core_default_security_list" "main_vcn_sl" {
   manage_default_resource_id = oci_core_vcn.main_vcn.default_security_list_id
-  display_name               = "main-vcn-sl-${var.github_env}"
+  display_name               = "main-vcn-sl-${var.env_name}"
 
   egress_security_rules {
     destination = "0.0.0.0/0"
@@ -56,7 +56,7 @@ resource "oci_core_subnet" "main_vcn_subnet" {
   cidr_block     = "${var.main_vcn_prefix}.0.0/24"
   compartment_id = var.compartment_ocid
   vcn_id         = oci_core_vcn.main_vcn.id
-  display_name   = "main-vcn-subnet-${var.github_env}"
+  display_name   = "main-vcn-subnet-${var.env_name}"
   dns_label      = "mainvcnsubnet"
   route_table_id = oci_core_default_route_table.main_vcn_rt.id
 }
@@ -64,7 +64,7 @@ resource "oci_core_subnet" "main_vcn_subnet" {
 resource "oci_core_instance" "nixos_vps" {
   availability_domain = data.oci_identity_availability_domains.ads.availability_domains[0].name
   compartment_id      = var.compartment_ocid
-  display_name        = "nixos-vps-${var.github_env}"
+  display_name        = "nixos-vps-${var.env_name}"
   shape               = "VM.Standard.A1.Flex"
 
   shape_config {
