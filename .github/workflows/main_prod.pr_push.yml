@@ -122,6 +122,7 @@ jobs:
           sed -i 's/"compartment_ocid"/"${{ vars.OCI_TENANCY_OCID }}"/g' terraform.tfvars
           sed -i 's/"nixos_image_26_05_aarch64_ocid"/"${{ vars.OCI_NIXOS_IMAGE_26_05_OCID }}"/g' terraform.tfvars
           sed -i 's/"main_vcn_prefix"/"${{ vars.MAIN_VCN_PREFIX }}"/g' terraform.tfvars
+          sed -i 's/"github_env"/"${{ vars.ENV_NAME }}"/g' terraform.tfvars
 
       - *terraform_format
 
