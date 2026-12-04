@@ -85,7 +85,7 @@ jobs:
           'prod' || 'staging' }}
     strategy:
       matrix:
-        terraform-directory: [oci]
+        terraform-directory: [oci/ephemeral]
     env:
       OCI_REGION: eu-frankfurt-1
       OCI_CLI_AUTH: 'security_token'
