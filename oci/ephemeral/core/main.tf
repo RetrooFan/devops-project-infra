@@ -81,14 +81,3 @@ resource "oci_core_instance" "nixos_vps" {
     source_id   = var.nixos_image_26_05_aarch64_ocid
   }
 }
-
-resource "oci_core_public_ip" "vps_reserved_ip0" {
-  compartment_id = var.compartment_ocid
-  display_name   = "vps-reserved-ip0"
-  lifetime       = "RESERVED"
-  private_ip_id  = data.oci_core_private_ips.nixos_vps_private_ips.private_ips[0].id
-
-  lifecycle {
-    prevent_destroy = true
-  }
-}
