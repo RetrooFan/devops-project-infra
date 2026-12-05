@@ -9,3 +9,11 @@ variable "compartment_ocid" {
 variable "env_name" {
   type = string
 }
+
+variable "bucket_name" {
+  type = string
+}
+
+variable "namespace" {
+  type = string
+}
