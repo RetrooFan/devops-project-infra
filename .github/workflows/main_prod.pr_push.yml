@@ -24,9 +24,11 @@ jobs:
       AWS_REGION: eu-central-1
 
     steps:
-      - &show_environment
-        name: Show environment
-        run: echo ${{ vars.ENV_NAME }}
+      - &show_configuration
+        name: Show configuration
+        run: |
+          echo "Environment: ${{ vars.ENV_NAME }}"
+          echo "Apply enabled: ${{ fromJson(vars.ENABLED_DIRS)[matrix.terraform-directory] == true }}"
 
       - &checkout
         name: Checkout
@@ -74,7 +76,7 @@ jobs:
       - &terraform_apply
         name: Terraform Apply
         working-directory: ${{ matrix.terraform-directory }}
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' && fromJson(vars.ENABLED_DIRS)[matrix.terraform-directory] == true
         run: terraform apply -auto-approve -input=false tfplan
 
   oci:
@@ -85,13 +87,13 @@ jobs:
           'prod' || 'staging' }}
     strategy:
       matrix:
-        terraform-directory: [oci/ephemeral]
+        terraform-directory: [oci/ephemeral, oci/persistent]
     env:
       OCI_REGION: eu-frankfurt-1
       OCI_CLI_AUTH: 'security_token'
 
     steps:
-      - *show_environment
+      - *show_configuration
 
       - *checkout
 
