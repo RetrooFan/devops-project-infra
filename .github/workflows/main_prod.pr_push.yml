@@ -70,6 +70,7 @@ jobs:
         uses: ./.github/actions/terraform-commands
         with:
           terraform-directory: ${{ matrix.terraform-directory }}
+          enabled-dirs: ${{ vars.ENABLED_DIRS }}
 
   oci:
     needs: setup
@@ -80,7 +81,7 @@ jobs:
         terraform-directory: [oci/ephemeral, oci/persistent]
     env:
       OCI_REGION: eu-frankfurt-1
-      OCI_CLI_AUTH: 'security_token'
+      OCI_CLI_AUTH: security_token
 
     steps:
       - name: Checkout
@@ -126,3 +127,4 @@ jobs:
         uses: ./.github/actions/terraform-commands
         with:
           terraform-directory: ${{ matrix.terraform-directory }}
+          enabled-dirs: ${{ vars.ENABLED_DIRS }}
