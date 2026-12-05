@@ -42,7 +42,7 @@ jobs:
         with:
           TERRAFORM_DIRECTORY: ${{ env.TERRAFORM_DIRECTORY }}
           ENV_NAME: ${{ needs.setup.outputs.ENV_NAME }}
-          enabled-dirs: ${{ vars.ENABLED_DIRS }}
+          ENABLED_DIRS: ${{ vars.ENABLED_DIRS }}
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v6
@@ -68,7 +68,7 @@ jobs:
         uses: ./.github/actions/terraform-deploy
         with:
           TERRAFORM_DIRECTORY: ${{ env.TERRAFORM_DIRECTORY }}
-          enabled-dirs: ${{ vars.ENABLED_DIRS }}
+          ENABLED_DIRS: ${{ vars.ENABLED_DIRS }}
 
   oci:
     needs: setup
@@ -90,7 +90,7 @@ jobs:
         with:
           TERRAFORM_DIRECTORY: ${{ matrix.terraform-directory }}
           ENV_NAME: ${{ needs.setup.outputs.ENV_NAME }}
-          enabled-dirs: ${{ vars.ENABLED_DIRS }}
+          ENABLED_DIRS: ${{ vars.ENABLED_DIRS }}
 
       - name: Configure OCI credentials
         uses: gtrevorrow/oci-token-exchange-action@e8b0200e63131e48bc425ea4abf99135201b1e40 # v2.0.0
@@ -125,4 +125,4 @@ jobs:
         uses: ./.github/actions/terraform-deploy
         with:
           TERRAFORM_DIRECTORY: ${{ matrix.terraform-directory }}
-          enabled-dirs: ${{ vars.ENABLED_DIRS }}
+          ENABLED_DIRS: ${{ vars.ENABLED_DIRS }}

@@ -3,7 +3,7 @@ inputs:
     required: true
   ENV_NAME:
     required: true
-  enabled-dirs:
+  ENABLED_DIRS:
     required: true
 
 runs:
@@ -15,5 +15,5 @@ runs:
         echo
         echo "Environment: ${{ inputs.ENV_NAME }}"
         echo "Github event: ${{ github.event_name }}"
-        echo "Apply enabled: ${{ fromJson(inputs.enabled-dirs)[inputs.TERRAFORM_DIRECTORY] == true }}"
+        echo "Apply enabled: ${{ fromJson(inputs.ENABLED_DIRS)[inputs.TERRAFORM_DIRECTORY] == true }}"
         echo
