@@ -1,7 +1,7 @@
 inputs:
   TERRAFORM_DIRECTORY:
     required: true
-  env-name:
+  ENV_NAME:
     required: true
   enabled-dirs:
     required: true
@@ -13,7 +13,7 @@ runs:
       shell: bash
       run: |
         echo
-        echo "Environment: ${{ inputs.env-name }}"
+        echo "Environment: ${{ inputs.ENV_NAME }}"
         echo "Github event: ${{ github.event_name }}"
         echo "Apply enabled: ${{ fromJson(inputs.enabled-dirs)[inputs.TERRAFORM_DIRECTORY] == true }}"
         echo
