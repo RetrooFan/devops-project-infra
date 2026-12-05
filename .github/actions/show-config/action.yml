@@ -1,5 +1,5 @@
 inputs:
-  terraform-directory:
+  TERRAFORM_DIRECTORY:
     required: true
   env-name:
     required: true
@@ -15,5 +15,5 @@ runs:
         echo
         echo "Environment: ${{ inputs.env-name }}"
         echo "Github event: ${{ github.event_name }}"
-        echo "Apply enabled: ${{ fromJson(inputs.enabled-dirs)[inputs.terraform-directory] == true }}"
+        echo "Apply enabled: ${{ fromJson(inputs.enabled-dirs)[inputs.TERRAFORM_DIRECTORY] == true }}"
         echo
