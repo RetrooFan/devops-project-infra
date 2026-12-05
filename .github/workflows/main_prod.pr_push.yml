@@ -70,6 +70,7 @@ jobs:
         uses: ./.github/actions/terraform-commands
         with:
           terraform-directory: ${{ matrix.terraform-directory }}
+          enabled-dirs: ${{ vars.ENABLED_DIRS }}
 
   oci:
     needs: setup
@@ -126,3 +127,4 @@ jobs:
         uses: ./.github/actions/terraform-commands
         with:
           terraform-directory: ${{ matrix.terraform-directory }}
+          enabled-dirs: ${{ vars.ENABLED_DIRS }}
