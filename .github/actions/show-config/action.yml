@@ -12,6 +12,8 @@ runs:
     - name: Show config
       shell: bash
       run: |
+        echo
         echo "Environment: ${{ inputs.env-name }}"
         echo "Github event: ${{ github.event_name }}"
         echo "Apply enabled: ${{ fromJson(inputs.enabled-dirs)[inputs.terraform-directory] == true }}"
+        echo
