@@ -1,0 +1,10 @@
+terraform {
+  backend "oci" {
+    bucket              = "bucket"
+    namespace           = "namespace"
+    key                 = "terraform-states/persistent.tfstate"
+    region              = "region"
+    auth                = "SecurityToken"
+    config_file_profile = "DEFAULT"
+  }
+}

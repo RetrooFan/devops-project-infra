@@ -1,0 +1,3 @@
+region           = "region"
+compartment_ocid = "compartment_ocid"
+env_name         = "env_name"
