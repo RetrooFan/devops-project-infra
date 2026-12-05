@@ -28,6 +28,7 @@ jobs:
         name: Show configuration
         run: |
           echo "Environment: ${{ vars.ENV_NAME }}"
+          echo "Github event: ${{ github.event_name }}"
           echo "Apply enabled: ${{ fromJson(vars.ENABLED_DIRS)[matrix.terraform-directory] == true }}"
 
       - &checkout
