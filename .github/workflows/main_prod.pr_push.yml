@@ -74,7 +74,7 @@ jobs:
       - &terraform_apply
         name: Terraform Apply
         working-directory: ${{ matrix.terraform-directory }}
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' && fromJson(vars.ENABLED_DIRS)[matrix.terraform-directory] == true
         run: terraform apply -auto-approve -input=false tfplan
 
   oci:
