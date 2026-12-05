@@ -1,0 +1,19 @@
+inputs:
+  terraform-directory:
+    required: true
+  env-name:
+    required: true
+  enabled-dirs:
+    required: true
+
+runs:
+  using: "composite"
+  steps:
+    - name: Show config
+      shell: bash
+      run: |
+        echo
+        echo "Environment: ${{ inputs.env-name }}"
+        echo "Github event: ${{ github.event_name }}"
+        echo "Apply enabled: ${{ fromJson(inputs.enabled-dirs)[inputs.terraform-directory] == true }}"
+        echo
