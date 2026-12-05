@@ -47,10 +47,6 @@ jobs:
         name: Checkout
         uses: actions/checkout@v5
 
-      - &setup_terraform
-        name: Setup Terraform
-        uses: hashicorp/setup-terraform@v4
-
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v6
         with:
@@ -71,26 +67,10 @@ jobs:
           sed -i 's/"region"/"${{ env.AWS_REGION }}"/g' terraform.tfvars
           sed -i 's/"repository_name"/"${{ vars.AWS_ECR_REPOSITORY_NAME }}-${{ needs.setup.outputs.env_name }}"/g' terraform.tfvars
 
-      - &terraform_format
-        name: Terraform Format
-        working-directory: ${{ matrix.terraform-directory }}
-        run: terraform fmt -check
-
-      - &terraform_init
-        name: Terraform Init
-        working-directory: ${{ matrix.terraform-directory }}
-        run: terraform init -input=false
-
-      - &terraform_plan
-        name: Terraform Plan
-        working-directory: ${{ matrix.terraform-directory }}
-        run: terraform plan -input=false -out=tfplan
-
-      - &terraform_apply
-        name: Terraform Apply
-        working-directory: ${{ matrix.terraform-directory }}
-        if: github.event_name == 'push' && fromJson(vars.ENABLED_DIRS)[matrix.terraform-directory] == true
-        run: terraform apply -auto-approve -input=false tfplan
+      - name: Terraform Deploy
+        uses: ./.github/actions/terraform-commands
+        with:
+          terraform-directory: ${{ matrix.terraform-directory }}
 
   oci:
     needs: setup
@@ -107,8 +87,6 @@ jobs:
       - *show_configuration
 
       - *checkout
-
-      - *setup_terraform
 
       - name: Configure OCI credentials
         uses: gtrevorrow/oci-token-exchange-action@e8b0200e63131e48bc425ea4abf99135201b1e40 # v2.0.0
@@ -139,10 +117,7 @@ jobs:
           sed -i 's/"bucket_name"/"${{ vars.BUCKET_NAME }}-${{ needs.setup.outputs.env_name }}"/g' terraform.tfvars
           sed -i 's/"namespace"/"${{ vars.OCI_NAMESPACE }}"/g' terraform.tfvars
 
-      - *terraform_format
-
-      - *terraform_init
-
-      - *terraform_plan
-
-      - *terraform_apply
+      - name: Terraform Deploy
+        uses: ./.github/actions/terraform-commands
+        with:
+          terraform-directory: ${{ matrix.terraform-directory }}
