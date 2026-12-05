@@ -67,7 +67,7 @@ jobs:
           sed -i 's/"repository_name"/"${{ vars.AWS_ECR_REPOSITORY_NAME }}-${{ needs.setup.outputs.env-name }}"/g' terraform.tfvars
 
       - name: Terraform Deploy
-        uses: ./.github/actions/terraform-commands
+        uses: ./.github/actions/terraform-deploy
         with:
           terraform-directory: ${{ matrix.terraform-directory }}
           enabled-dirs: ${{ vars.ENABLED_DIRS }}
@@ -124,7 +124,7 @@ jobs:
           sed -i 's/"namespace"/"${{ vars.OCI_NAMESPACE }}"/g' terraform.tfvars
 
       - name: Terraform Deploy
-        uses: ./.github/actions/terraform-commands
+        uses: ./.github/actions/terraform-deploy
         with:
           terraform-directory: ${{ matrix.terraform-directory }}
           enabled-dirs: ${{ vars.ENABLED_DIRS }}
