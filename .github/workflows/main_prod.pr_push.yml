@@ -99,3 +99,15 @@ jobs:
       OCI_NIXOS_IMAGE_26_05_OCID: ${{ vars.OCI_NIXOS_IMAGE_26_05_OCID }}
       MAIN_VCN_PREFIX: ${{ vars.MAIN_VCN_PREFIX }}
     secrets: inherit
+
+  status:
+    runs-on: ubuntu-latest
+    needs: [aws, oci_ephemeral, oci_persistent]
+    if: always()
+    steps:
+      - name: Check all jobs status
+        run: |
+          if [[ "${{ contains(needs.*.result, 'failure') }}"   == "true" ||
+                "${{ contains(needs.*.result, 'cancelled') }}" == "true" ]]; then
+            exit 1
+          fi
