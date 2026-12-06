@@ -7,6 +7,5 @@ resource "oci_core_public_ip" "reserved_ip_0" {
     prevent_destroy = true
   }
 
-  # # private_ip_id  = data.oci_core_private_ips.vps_private_ips.private_ips[0].id
-  # private_ip_id  = data.terraform_remote_state.ephemeral.outputs.github_bot_id
+  private_ip_id  = data.oci_core_private_ips.nixos_vps_private_ips.private_ips[0].id
 }
