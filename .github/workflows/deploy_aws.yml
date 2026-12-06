@@ -51,3 +51,8 @@ jobs:
         with:
           TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
           ENABLED_DIRS: ${{ vars.ENABLED_DIRS }}
+
+      - name: Terraform Apply
+        working-directory: ${{ inputs.TERRAFORM_DIRECTORY }}
+        if: github.event_name == 'push' && fromJson(vars.ENABLED_DIRS)[inputs.TERRAFORM_DIRECTORY] == true
+        run: terraform apply -auto-approve -input=false tfplan
