@@ -31,9 +31,6 @@ jobs:
     with:
       ENV_NAME: ${{ needs.setup.outputs.ENV_NAME }}
       TERRAFORM_DIRECTORY: aws
-      ENABLED_DIRS: ${{ vars.ENABLED_DIRS }}
-      AWS_ECR_REPOSITORY_NAME: ${{ vars.AWS_ECR_REPOSITORY_NAME }}
-      BUCKET_NAME: ${{ vars.BUCKET_NAME }}
     secrets: inherit
 
   oci_ephemeral:
@@ -42,13 +39,6 @@ jobs:
     with:
       ENV_NAME: ${{ needs.setup.outputs.ENV_NAME }}
       TERRAFORM_DIRECTORY: oci/ephemeral
-      ENABLED_DIRS: ${{ vars.ENABLED_DIRS }}
-      OCI_DOMAIN_URL: ${{ vars.OCI_DOMAIN_URL }}
-      OCI_TENANCY_OCID: ${{ vars.OCI_TENANCY_OCID }}
-      BUCKET_NAME: ${{ vars.BUCKET_NAME }}
-      OCI_NAMESPACE: ${{ vars.OCI_NAMESPACE }}
-      OCI_NIXOS_IMAGE_26_05_OCID: ${{ vars.OCI_NIXOS_IMAGE_26_05_OCID }}
-      MAIN_VCN_PREFIX: ${{ vars.MAIN_VCN_PREFIX }}
     secrets: inherit
 
   oci_persistent:
@@ -57,13 +47,6 @@ jobs:
     with:
       ENV_NAME: ${{ needs.setup.outputs.ENV_NAME }}
       TERRAFORM_DIRECTORY: oci/persistent
-      ENABLED_DIRS: ${{ vars.ENABLED_DIRS }}
-      OCI_DOMAIN_URL: ${{ vars.OCI_DOMAIN_URL }}
-      OCI_TENANCY_OCID: ${{ vars.OCI_TENANCY_OCID }}
-      BUCKET_NAME: ${{ vars.BUCKET_NAME }}
-      OCI_NAMESPACE: ${{ vars.OCI_NAMESPACE }}
-      OCI_NIXOS_IMAGE_26_05_OCID: ${{ vars.OCI_NIXOS_IMAGE_26_05_OCID }}
-      MAIN_VCN_PREFIX: ${{ vars.MAIN_VCN_PREFIX }}
     secrets: inherit
 
   status:
