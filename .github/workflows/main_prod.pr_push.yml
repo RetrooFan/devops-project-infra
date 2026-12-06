@@ -72,47 +72,30 @@ jobs:
 
   oci_ephemeral:
     needs: setup
-    runs-on: ubuntu-latest
-    environment: ${{ needs.setup.outputs.ENV_NAME }}
-    env:
-      OCI_REGION: eu-frankfurt-1
-      OCI_CLI_AUTH: security_token
+    uses: ./.github/workflows/deploy_oci.yml
+    with:
+      ENV_NAME: ${{ needs.setup.outputs.ENV_NAME }}
       TERRAFORM_DIRECTORY: oci/ephemeral
+      ENABLED_DIRS: ${{ vars.ENABLED_DIRS }}
+      OCI_DOMAIN_URL: ${{ vars.OCI_DOMAIN_URL }}
+      OCI_TENANCY_OCID: ${{ vars.OCI_TENANCY_OCID }}
+      BUCKET_NAME: ${{ vars.BUCKET_NAME }}
+      OCI_NAMESPACE: ${{ vars.OCI_NAMESPACE }}
+      OCI_NIXOS_IMAGE_26_05_OCID: ${{ vars.OCI_NIXOS_IMAGE_26_05_OCID }}
+      MAIN_VCN_PREFIX: ${{ vars.MAIN_VCN_PREFIX }}
+    secrets: inherit
 
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v5
-
-      - name: Show config
-        uses: ./.github/actions/show-config
-        with:
-          TERRAFORM_DIRECTORY: ${{ env.TERRAFORM_DIRECTORY }}
-          ENV_NAME: ${{ needs.setup.outputs.ENV_NAME }}
-          ENABLED_DIRS: ${{ vars.ENABLED_DIRS }}
-
-      - name: Configure OCI credentials
-        uses: gtrevorrow/oci-token-exchange-action@e8b0200e63131e48bc425ea4abf99135201b1e40 # v2.0.0
-        with:
-          oidc_client_identifier: ${{ secrets.OCI_OIDC_CLIENT_IDENTIFIER }}
-          domain_base_url: ${{ vars.OCI_DOMAIN_URL }}
-          oci_tenancy: ${{ vars.OCI_TENANCY_OCID }}
-          oci_region: ${{ env.OCI_REGION }}
-          oci_profile: 'DEFAULT'
-
-      - name: Prepare files
-        uses: ./.github/actions/prepare-files-oci
-        with:
-          TERRAFORM_DIRECTORY: ${{ env.TERRAFORM_DIRECTORY }}
-          ENV_NAME: ${{ needs.setup.outputs.ENV_NAME }}
-          BUCKET_NAME: ${{ vars.BUCKET_NAME }}
-          OCI_NAMESPACE: ${{ vars.OCI_NAMESPACE }}
-          OCI_REGION: ${{ env.OCI_REGION }}
-          OCI_TENANCY_OCID: ${{ vars.OCI_TENANCY_OCID }}
-          OCI_NIXOS_IMAGE_26_05_OCID: ${{ vars.OCI_NIXOS_IMAGE_26_05_OCID }}
-          MAIN_VCN_PREFIX: ${{ vars.MAIN_VCN_PREFIX }}
-
-      - name: Terraform Deploy
-        uses: ./.github/actions/terraform-deploy
-        with:
-          TERRAFORM_DIRECTORY: ${{ env.TERRAFORM_DIRECTORY }}
-          ENABLED_DIRS: ${{ vars.ENABLED_DIRS }}
+  oci_persistent:
+    needs: [setup, oci_ephemeral]
+    uses: ./.github/workflows/deploy_oci.yml
+    with:
+      ENV_NAME: ${{ needs.setup.outputs.ENV_NAME }}
+      TERRAFORM_DIRECTORY: oci/persistent
+      ENABLED_DIRS: ${{ vars.ENABLED_DIRS }}
+      OCI_DOMAIN_URL: ${{ vars.OCI_DOMAIN_URL }}
+      OCI_TENANCY_OCID: ${{ vars.OCI_TENANCY_OCID }}
+      BUCKET_NAME: ${{ vars.BUCKET_NAME }}
+      OCI_NAMESPACE: ${{ vars.OCI_NAMESPACE }}
+      OCI_NIXOS_IMAGE_26_05_OCID: ${{ vars.OCI_NIXOS_IMAGE_26_05_OCID }}
+      MAIN_VCN_PREFIX: ${{ vars.MAIN_VCN_PREFIX }}
+    secrets: inherit
