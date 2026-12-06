@@ -1,5 +1,3 @@
 region           = "region"
 compartment_ocid = "compartment_ocid"
 env_name         = "env_name"
-bucket_name      = "bucket_name"
-namespace        = "namespace"
