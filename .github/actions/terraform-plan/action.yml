@@ -1,8 +1,6 @@
 inputs:
   TERRAFORM_DIRECTORY:
     required: true
-  ENABLED_DIRS:
-    required: true
 
 runs:
   using: "composite"
@@ -24,9 +22,3 @@ runs:
       shell: bash
       working-directory: ${{ inputs.TERRAFORM_DIRECTORY }}
       run: terraform plan -input=false -out=tfplan
-
-    - name: Terraform Apply
-      shell: bash
-      working-directory: ${{ inputs.TERRAFORM_DIRECTORY }}
-      if: github.event_name == 'push' && fromJson(inputs.ENABLED_DIRS)[inputs.TERRAFORM_DIRECTORY] == true
-      run: terraform apply -auto-approve -input=false tfplan

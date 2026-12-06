@@ -37,7 +37,6 @@ jobs:
           oci_profile: 'DEFAULT'
 
       - name: Configure 'backend.tf' file
-        shell: bash
         working-directory: ${{ inputs.TERRAFORM_DIRECTORY }}
         run: |
           cp backend.tf.example backend.tf
@@ -46,7 +45,6 @@ jobs:
           sed -i 's/"region"/"${{ env.OCI_REGION }}"/g' backend.tf
 
       - name: Configure 'terraform.tfvars' file
-        shell: bash
         working-directory: ${{ inputs.TERRAFORM_DIRECTORY }}
         run: |
           cp terraform.tfvars.example terraform.tfvars
@@ -56,8 +54,12 @@ jobs:
           sed -i 's/"nixos_image_26_05_aarch64_ocid"/"${{ vars.OCI_NIXOS_IMAGE_26_05_OCID }}"/g' terraform.tfvars
           sed -i 's/"main_vcn_prefix"/"${{ vars.MAIN_VCN_PREFIX }}"/g' terraform.tfvars
 
-      - name: Terraform Deploy
-        uses: ./.github/actions/terraform-deploy
+      - name: Terraform Plan
+        uses: ./.github/actions/terraform-plan
         with:
           TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
-          ENABLED_DIRS: ${{ vars.ENABLED_DIRS }}
+
+      - name: Terraform Apply
+        working-directory: ${{ inputs.TERRAFORM_DIRECTORY }}
+        if: github.event_name == 'push' && fromJson(vars.ENABLED_DIRS)[inputs.TERRAFORM_DIRECTORY] == true
+        run: terraform apply -auto-approve -input=false tfplan
