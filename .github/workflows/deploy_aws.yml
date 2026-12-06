@@ -7,15 +7,6 @@ on:
       TERRAFORM_DIRECTORY:
         required: true
         type: string
-      ENABLED_DIRS:
-        required: true
-        type: string
-      AWS_ECR_REPOSITORY_NAME:
-        required: true
-        type: string
-      BUCKET_NAME:
-        required: true
-        type: string
 
 jobs:
   deploy:
@@ -33,7 +24,7 @@ jobs:
         with:
           TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
           ENV_NAME: ${{ inputs.ENV_NAME }}
-          ENABLED_DIRS: ${{ inputs.ENABLED_DIRS }}
+          ENABLED_DIRS: ${{ vars.ENABLED_DIRS }}
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v6
@@ -45,7 +36,7 @@ jobs:
         working-directory: ${{ inputs.TERRAFORM_DIRECTORY }}
         run: |
           cp backend.tf.example backend.tf
-          sed -i 's/"bucket"/"${{ inputs.BUCKET_NAME }}-${{ inputs.ENV_NAME }}"/g' backend.tf
+          sed -i 's/"bucket"/"${{ vars.BUCKET_NAME }}-${{ inputs.ENV_NAME }}"/g' backend.tf
           sed -i 's/"region"/"${{ env.AWS_REGION }}"/g' backend.tf
 
       - name: Configure 'terraform.tfvars' file
@@ -53,10 +44,10 @@ jobs:
         run: |
           cp terraform.tfvars.example terraform.tfvars
           sed -i 's/"region"/"${{ env.AWS_REGION }}"/g' terraform.tfvars
-          sed -i 's/"repository_name"/"${{ inputs.AWS_ECR_REPOSITORY_NAME }}-${{ inputs.ENV_NAME }}"/g' terraform.tfvars
+          sed -i 's/"repository_name"/"${{ vars.AWS_ECR_REPOSITORY_NAME }}-${{ inputs.ENV_NAME }}"/g' terraform.tfvars
 
       - name: Terraform Deploy
         uses: ./.github/actions/terraform-deploy
         with:
           TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
-          ENABLED_DIRS: ${{ inputs.ENABLED_DIRS }}
+          ENABLED_DIRS: ${{ vars.ENABLED_DIRS }}
