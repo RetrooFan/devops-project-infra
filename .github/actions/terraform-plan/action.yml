@@ -1,8 +1,6 @@
 inputs:
   TERRAFORM_DIRECTORY:
     required: true
-  ENABLED_DIRS:
-    required: true
 
 runs:
   using: "composite"

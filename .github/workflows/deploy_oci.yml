@@ -58,7 +58,6 @@ jobs:
         uses: ./.github/actions/terraform-plan
         with:
           TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
-          ENABLED_DIRS: ${{ vars.ENABLED_DIRS }}
 
       - name: Terraform Apply
         working-directory: ${{ inputs.TERRAFORM_DIRECTORY }}
