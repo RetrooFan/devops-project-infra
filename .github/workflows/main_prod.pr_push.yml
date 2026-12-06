@@ -99,25 +99,17 @@ jobs:
           oci_region: ${{ env.OCI_REGION }}
           oci_profile: 'DEFAULT'
 
-      - name: Configure 'backend.tf' file
-        working-directory: ${{ env.TERRAFORM_DIRECTORY }}
-        run: |
-          cp backend.tf.example backend.tf
-          sed -i 's/"bucket"/"${{ vars.BUCKET_NAME }}-${{ needs.setup.outputs.ENV_NAME }}"/g' backend.tf
-          sed -i 's/"namespace"/"${{ vars.OCI_NAMESPACE }}"/g' backend.tf
-          sed -i 's/"region"/"${{ env.OCI_REGION }}"/g' backend.tf
-
-      - name: Configure 'terraform.tfvars' file
-        working-directory: ${{ env.TERRAFORM_DIRECTORY }}
-        run: |
-          cp terraform.tfvars.example terraform.tfvars
-          sed -i 's/"region"/"${{ env.OCI_REGION }}"/g' terraform.tfvars
-          sed -i 's/"compartment_ocid"/"${{ vars.OCI_TENANCY_OCID }}"/g' terraform.tfvars
-          sed -i 's/"env_name"/"${{ needs.setup.outputs.ENV_NAME }}"/g' terraform.tfvars
-          sed -i 's/"nixos_image_26_05_aarch64_ocid"/"${{ vars.OCI_NIXOS_IMAGE_26_05_OCID }}"/g' terraform.tfvars
-          sed -i 's/"main_vcn_prefix"/"${{ vars.MAIN_VCN_PREFIX }}"/g' terraform.tfvars
-          sed -i 's/"bucket_name"/"${{ vars.BUCKET_NAME }}-${{ needs.setup.outputs.ENV_NAME }}"/g' terraform.tfvars
-          sed -i 's/"namespace"/"${{ vars.OCI_NAMESPACE }}"/g' terraform.tfvars
+      - name: Prepare files
+        uses: ./.github/actions/prepare-files-oci
+        with:
+          TERRAFORM_DIRECTORY: ${{ env.TERRAFORM_DIRECTORY }}
+          ENV_NAME: ${{ needs.setup.outputs.ENV_NAME }}
+          BUCKET_NAME: ${{ vars.BUCKET_NAME }}
+          OCI_NAMESPACE: ${{ vars.OCI_NAMESPACE }}
+          OCI_REGION: ${{ env.OCI_REGION }}
+          OCI_TENANCY_OCID: ${{ vars.OCI_TENANCY_OCID }}
+          OCI_NIXOS_IMAGE_26_05_OCID: ${{ vars.OCI_NIXOS_IMAGE_26_05_OCID }}
+          MAIN_VCN_PREFIX: ${{ vars.MAIN_VCN_PREFIX }}
 
       - name: Terraform Deploy
         uses: ./.github/actions/terraform-deploy

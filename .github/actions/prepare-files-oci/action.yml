@@ -1,0 +1,42 @@
+inputs:
+  TERRAFORM_DIRECTORY:
+    required: true
+  ENV_NAME:
+    required: true
+  BUCKET_NAME:
+    required: true
+  OCI_NAMESPACE:
+    required: true
+  OCI_REGION:
+    required: true
+  OCI_TENANCY_OCID:
+    required: true
+  OCI_NIXOS_IMAGE_26_05_OCID:
+    required: true
+  MAIN_VCN_PREFIX:
+    required: true
+
+runs:
+  using: "composite"
+  steps:
+    - name: Configure 'backend.tf' file
+      shell: bash
+      working-directory: ${{ inputs.TERRAFORM_DIRECTORY }}
+      run: |
+        cp backend.tf.example backend.tf
+        sed -i 's/"bucket"/"${{ inputs.BUCKET_NAME }}-${{ inputs.ENV_NAME }}"/g' backend.tf
+        sed -i 's/"namespace"/"${{ inputs.OCI_NAMESPACE }}"/g' backend.tf
+        sed -i 's/"region"/"${{ inputs.OCI_REGION }}"/g' backend.tf
+
+    - name: Configure 'terraform.tfvars' file
+      shell: bash
+      working-directory: ${{ inputs.TERRAFORM_DIRECTORY }}
+      run: |
+        cp terraform.tfvars.example terraform.tfvars
+        sed -i 's/"region"/"${{ inputs.OCI_REGION }}"/g' terraform.tfvars
+        sed -i 's/"compartment_ocid"/"${{ inputs.OCI_TENANCY_OCID }}"/g' terraform.tfvars
+        sed -i 's/"env_name"/"${{ inputs.ENV_NAME }}"/g' terraform.tfvars
+        sed -i 's/"nixos_image_26_05_aarch64_ocid"/"${{ inputs.OCI_NIXOS_IMAGE_26_05_OCID }}"/g' terraform.tfvars
+        sed -i 's/"main_vcn_prefix"/"${{ inputs.MAIN_VCN_PREFIX }}"/g' terraform.tfvars
+        sed -i 's/"bucket_name"/"${{ inputs.BUCKET_NAME }}-${{ inputs.ENV_NAME }}"/g' terraform.tfvars
+        sed -i 's/"namespace"/"${{ inputs.OCI_NAMESPACE }}"/g' terraform.tfvars
