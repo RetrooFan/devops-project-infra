@@ -12,8 +12,9 @@ runs:
     - name: Show config
       shell: bash
       run: |
+        RESULT=$(echo "${{ inputs.ENABLED_DIRS }}" | jq -r ".[\"${{ inputs.TERRAFORM_DIRECTORY }}\"]")
         echo
         echo "Environment: ${{ inputs.ENV_NAME }}"
         echo "Github event: ${{ github.event_name }}"
-        echo "Apply enabled: ${{ fromJson(inputs.ENABLED_DIRS)[inputs.TERRAFORM_DIRECTORY] == true }}"
+        echo "Apply enabled: $RESULT"
         echo
