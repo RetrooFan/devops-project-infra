@@ -14,26 +14,24 @@ jobs:
   setup:
     runs-on: ubuntu-latest
     outputs:
-      env-name: ${{ steps.set-env-name.outputs.env-name }}
+      ENV_NAME: ${{ steps.set-ENV_NAME.outputs.ENV_NAME }}
     steps:
-      - id: set-env-name
+      - id: set-ENV_NAME
         run: |
           if [[ ("${{ github.event_name }}" == "pull_request" && "${{ github.base_ref }}" == "prod") ||
                 ("${{ github.event_name }}" == "push"         && "${{ github.ref_name }}" == "prod") ]]; then
-            echo "env-name=prod" >> "$GITHUB_OUTPUT"
+            echo "ENV_NAME=prod" >> "$GITHUB_OUTPUT"
           else
-            echo "env-name=staging" >> "$GITHUB_OUTPUT"
+            echo "ENV_NAME=staging" >> "$GITHUB_OUTPUT"
           fi
 
   aws:
     needs: setup
     runs-on: ubuntu-latest
-    environment: ${{ needs.setup.outputs.env-name }}
-    strategy:
-      matrix:
-        terraform-directory: [aws]
+    environment: ${{ needs.setup.outputs.ENV_NAME }}
     env:
       AWS_REGION: eu-central-1
+      TERRAFORM_DIRECTORY: aws
 
     steps:
       - name: Checkout
@@ -42,9 +40,9 @@ jobs:
       - name: Show config
         uses: ./.github/actions/show-config
         with:
-          terraform-directory: ${{ matrix.terraform-directory }}
-          env-name: ${{ needs.setup.outputs.env-name }}
-          enabled-dirs: ${{ vars.ENABLED_DIRS }}
+          TERRAFORM_DIRECTORY: ${{ env.TERRAFORM_DIRECTORY }}
+          ENV_NAME: ${{ needs.setup.outputs.ENV_NAME }}
+          ENABLED_DIRS: ${{ vars.ENABLED_DIRS }}
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v6
@@ -53,78 +51,63 @@ jobs:
           aws-region: ${{ env.AWS_REGION }}
 
       - name: Configure 'backend.tf' file
-        working-directory: ${{ matrix.terraform-directory }}
+        working-directory: ${{ env.TERRAFORM_DIRECTORY }}
         run: |
           cp backend.tf.example backend.tf
-          sed -i 's/"bucket"/"${{ vars.BUCKET_NAME }}-${{ needs.setup.outputs.env-name }}"/g' backend.tf
+          sed -i 's/"bucket"/"${{ vars.BUCKET_NAME }}-${{ needs.setup.outputs.ENV_NAME }}"/g' backend.tf
           sed -i 's/"region"/"${{ env.AWS_REGION }}"/g' backend.tf
 
       - name: Configure 'terraform.tfvars' file
-        working-directory: ${{ matrix.terraform-directory }}
+        working-directory: ${{ env.TERRAFORM_DIRECTORY }}
         run: |
           cp terraform.tfvars.example terraform.tfvars
           sed -i 's/"region"/"${{ env.AWS_REGION }}"/g' terraform.tfvars
-          sed -i 's/"repository_name"/"${{ vars.AWS_ECR_REPOSITORY_NAME }}-${{ needs.setup.outputs.env-name }}"/g' terraform.tfvars
+          sed -i 's/"repository_name"/"${{ vars.AWS_ECR_REPOSITORY_NAME }}-${{ needs.setup.outputs.ENV_NAME }}"/g' terraform.tfvars
 
       - name: Terraform Deploy
-        uses: ./.github/actions/terraform-commands
+        uses: ./.github/actions/terraform-deploy
         with:
-          terraform-directory: ${{ matrix.terraform-directory }}
-          enabled-dirs: ${{ vars.ENABLED_DIRS }}
+          TERRAFORM_DIRECTORY: ${{ env.TERRAFORM_DIRECTORY }}
+          ENABLED_DIRS: ${{ vars.ENABLED_DIRS }}
 
-  oci:
+  oci_ephemeral:
     needs: setup
+    uses: ./.github/workflows/deploy_oci.yml
+    with:
+      ENV_NAME: ${{ needs.setup.outputs.ENV_NAME }}
+      TERRAFORM_DIRECTORY: oci/ephemeral
+      ENABLED_DIRS: ${{ vars.ENABLED_DIRS }}
+      OCI_DOMAIN_URL: ${{ vars.OCI_DOMAIN_URL }}
+      OCI_TENANCY_OCID: ${{ vars.OCI_TENANCY_OCID }}
+      BUCKET_NAME: ${{ vars.BUCKET_NAME }}
+      OCI_NAMESPACE: ${{ vars.OCI_NAMESPACE }}
+      OCI_NIXOS_IMAGE_26_05_OCID: ${{ vars.OCI_NIXOS_IMAGE_26_05_OCID }}
+      MAIN_VCN_PREFIX: ${{ vars.MAIN_VCN_PREFIX }}
+    secrets: inherit
+
+  oci_persistent:
+    needs: [setup, oci_ephemeral]
+    uses: ./.github/workflows/deploy_oci.yml
+    with:
+      ENV_NAME: ${{ needs.setup.outputs.ENV_NAME }}
+      TERRAFORM_DIRECTORY: oci/persistent
+      ENABLED_DIRS: ${{ vars.ENABLED_DIRS }}
+      OCI_DOMAIN_URL: ${{ vars.OCI_DOMAIN_URL }}
+      OCI_TENANCY_OCID: ${{ vars.OCI_TENANCY_OCID }}
+      BUCKET_NAME: ${{ vars.BUCKET_NAME }}
+      OCI_NAMESPACE: ${{ vars.OCI_NAMESPACE }}
+      OCI_NIXOS_IMAGE_26_05_OCID: ${{ vars.OCI_NIXOS_IMAGE_26_05_OCID }}
+      MAIN_VCN_PREFIX: ${{ vars.MAIN_VCN_PREFIX }}
+    secrets: inherit
+
+  status:
     runs-on: ubuntu-latest
-    environment: ${{ needs.setup.outputs.env-name }}
-    strategy:
-      matrix:
-        terraform-directory: [oci/ephemeral, oci/persistent]
-    env:
-      OCI_REGION: eu-frankfurt-1
-      OCI_CLI_AUTH: security_token
-
+    needs: [aws, oci_ephemeral, oci_persistent]
+    if: always()
     steps:
-      - name: Checkout
-        uses: actions/checkout@v5
-
-      - name: Show config
-        uses: ./.github/actions/show-config
-        with:
-          terraform-directory: ${{ matrix.terraform-directory }}
-          env-name: ${{ needs.setup.outputs.env-name }}
-          enabled-dirs: ${{ vars.ENABLED_DIRS }}
-
-      - name: Configure OCI credentials
-        uses: gtrevorrow/oci-token-exchange-action@e8b0200e63131e48bc425ea4abf99135201b1e40 # v2.0.0
-        with:
-          oidc_client_identifier: ${{ secrets.OCI_OIDC_CLIENT_IDENTIFIER }}
-          domain_base_url: ${{ vars.OCI_DOMAIN_URL }}
-          oci_tenancy: ${{ vars.OCI_TENANCY_OCID }}
-          oci_region: ${{ env.OCI_REGION }}
-          oci_profile: 'DEFAULT'
-
-      - name: Configure 'backend.tf' file
-        working-directory: ${{ matrix.terraform-directory }}
+      - name: Check all jobs status
         run: |
-          cp backend.tf.example backend.tf
-          sed -i 's/"bucket"/"${{ vars.BUCKET_NAME }}-${{ needs.setup.outputs.env-name }}"/g' backend.tf
-          sed -i 's/"namespace"/"${{ vars.OCI_NAMESPACE }}"/g' backend.tf
-          sed -i 's/"region"/"${{ env.OCI_REGION }}"/g' backend.tf
-
-      - name: Configure 'terraform.tfvars' file
-        working-directory: ${{ matrix.terraform-directory }}
-        run: |
-          cp terraform.tfvars.example terraform.tfvars
-          sed -i 's/"region"/"${{ env.OCI_REGION }}"/g' terraform.tfvars
-          sed -i 's/"compartment_ocid"/"${{ vars.OCI_TENANCY_OCID }}"/g' terraform.tfvars
-          sed -i 's/"env_name"/"${{ needs.setup.outputs.env-name }}"/g' terraform.tfvars
-          sed -i 's/"nixos_image_26_05_aarch64_ocid"/"${{ vars.OCI_NIXOS_IMAGE_26_05_OCID }}"/g' terraform.tfvars
-          sed -i 's/"main_vcn_prefix"/"${{ vars.MAIN_VCN_PREFIX }}"/g' terraform.tfvars
-          sed -i 's/"bucket_name"/"${{ vars.BUCKET_NAME }}-${{ needs.setup.outputs.env-name }}"/g' terraform.tfvars
-          sed -i 's/"namespace"/"${{ vars.OCI_NAMESPACE }}"/g' terraform.tfvars
-
-      - name: Terraform Deploy
-        uses: ./.github/actions/terraform-commands
-        with:
-          terraform-directory: ${{ matrix.terraform-directory }}
-          enabled-dirs: ${{ vars.ENABLED_DIRS }}
+          if [[ "${{ contains(needs.*.result, 'failure') }}"   == "true" ||
+                "${{ contains(needs.*.result, 'cancelled') }}" == "true" ]]; then
+            exit 1
+          fi

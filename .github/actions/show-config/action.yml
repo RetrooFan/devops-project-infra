@@ -1,9 +1,9 @@
 inputs:
-  terraform-directory:
+  TERRAFORM_DIRECTORY:
     required: true
-  env-name:
+  ENV_NAME:
     required: true
-  enabled-dirs:
+  ENABLED_DIRS:
     required: true
 
 runs:
@@ -12,8 +12,9 @@ runs:
     - name: Show config
       shell: bash
       run: |
+        RESULT=$(echo "${{ inputs.ENABLED_DIRS }}" | jq -r ".[\"${{ inputs.TERRAFORM_DIRECTORY }}\"]")
         echo
-        echo "Environment: ${{ inputs.env-name }}"
+        echo "Environment: ${{ inputs.ENV_NAME }}"
         echo "Github event: ${{ github.event_name }}"
-        echo "Apply enabled: ${{ fromJson(inputs.enabled-dirs)[inputs.terraform-directory] == true }}"
+        echo "Apply enabled: $RESULT"
         echo
