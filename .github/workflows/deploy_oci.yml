@@ -54,8 +54,8 @@ jobs:
           sed -i 's/"nixos_image_26_05_aarch64_ocid"/"${{ vars.OCI_NIXOS_IMAGE_26_05_OCID }}"/g' terraform.tfvars
           sed -i 's/"main_vcn_prefix"/"${{ vars.MAIN_VCN_PREFIX }}"/g' terraform.tfvars
 
-      - name: Terraform Deploy
-        uses: ./.github/actions/terraform-deploy
+      - name: Terraform Plan
+        uses: ./.github/actions/terraform-plan
         with:
           TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
           ENABLED_DIRS: ${{ vars.ENABLED_DIRS }}
