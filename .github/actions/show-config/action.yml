@@ -3,7 +3,7 @@ inputs:
     required: true
   ENV_NAME:
     required: true
-  ENABLED_DIRS:
+  ENABLED_APPLY:
     required: true
 
 runs:
@@ -12,9 +12,9 @@ runs:
     - name: Show config
       shell: bash
       run: |
-        RESULT=${{ fromJson(inputs.ENABLED_DIRS)[inputs.TERRAFORM_DIRECTORY] == true }}
+        ENABLED_APPLY=${{ fromJson(inputs.ENABLED_APPLY)[inputs.TERRAFORM_DIRECTORY] == true }}
         echo
-        echo "Environment: ${{ inputs.ENV_NAME }}"
-        echo "Github event: ${{ github.event_name }}"
-        echo "Apply enabled: $RESULT"
+        echo "ENV_NAME: ${{ inputs.ENV_NAME }}"
+        echo "github.event_name: ${{ github.event_name }}"
+        echo "ENABLED_APPLY: $ENABLED_APPLY"
         echo

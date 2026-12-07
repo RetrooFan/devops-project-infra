@@ -26,7 +26,7 @@ jobs:
         with:
           TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
           ENV_NAME: ${{ inputs.ENV_NAME }}
-          ENABLED_DIRS: ${{ vars.ENABLED_DIRS }}
+          ENABLED_APPLY: ${{ vars.ENABLED_APPLY }}
 
       - name: Configure OCI credentials
         uses: gtrevorrow/oci-token-exchange-action@e8b0200e63131e48bc425ea4abf99135201b1e40 # v2.0.0

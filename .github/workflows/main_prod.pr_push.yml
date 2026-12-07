@@ -2,9 +2,9 @@ name: "Terraform"
 
 on:
   pull_request:
-    branches: [main, prod]
+    branches: [main, main-prod, prod]
   push:
-    branches: [main, prod]
+    branches: [main, main-prod, prod]
 
 permissions:
   contents: read
@@ -19,7 +19,8 @@ jobs:
       - id: set-ENV_NAME
         run: |
           if [[ ("${{ github.event_name }}" == "pull_request" && "${{ github.base_ref }}" == "prod") ||
-                ("${{ github.event_name }}" == "push"         && "${{ github.ref_name }}" == "prod") ]]; then
+                ("${{ github.event_name }}" == "push"         && "${{ github.ref_name }}" == "prod") ||
+                 "${{ github.base_ref }}" == 'main-prod'      || "${{ github.ref_name }}" == "main-prod" ]]; then
             echo "ENV_NAME=prod" >> "$GITHUB_OUTPUT"
           else
             echo "ENV_NAME=staging" >> "$GITHUB_OUTPUT"
@@ -51,7 +52,7 @@ jobs:
 
   status:
     runs-on: ubuntu-latest
-    needs: [aws_ephemeral, oci_ephemeral, oci_persistent]
+    needs: [setup, aws_ephemeral, oci_ephemeral, oci_persistent]
     if: always()
     steps:
       - name: Check all jobs status
