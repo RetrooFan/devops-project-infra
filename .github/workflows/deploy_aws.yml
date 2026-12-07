@@ -11,6 +11,7 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    if: fromJson(vars.ENABLED_PLAN)[inputs.TERRAFORM_DIRECTORY] == true
     environment: ${{ inputs.ENV_NAME }}
     env:
       AWS_REGION: eu-central-1
@@ -53,5 +54,5 @@ jobs:
 
       - name: Terraform Apply
         working-directory: ${{ inputs.TERRAFORM_DIRECTORY }}
-        if: github.event_name == 'push' && fromJson(vars.ENABLED_DIRS)[inputs.TERRAFORM_DIRECTORY] == true
+        if: github.event_name == 'push' && fromJson(vars.ENABLED_APPLY)[inputs.TERRAFORM_DIRECTORY] == true
         run: terraform apply -auto-approve -input=false tfplan
