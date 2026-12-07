@@ -25,7 +25,8 @@ jobs:
         with:
           TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
           ENV_NAME: ${{ inputs.ENV_NAME }}
-          ENABLED_DIRS: ${{ vars.ENABLED_DIRS }}
+          ENABLED_PLAN: ${{ vars.ENABLED_PLAN }}
+          ENABLED_APPLY: ${{ vars.ENABLED_APPLY }}
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v6
