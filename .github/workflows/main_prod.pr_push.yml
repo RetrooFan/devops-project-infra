@@ -25,12 +25,12 @@ jobs:
             echo "ENV_NAME=staging" >> "$GITHUB_OUTPUT"
           fi
 
-  aws:
+  aws_ephemeral:
     needs: setup
     uses: ./.github/workflows/deploy_aws.yml
     with:
       ENV_NAME: ${{ needs.setup.outputs.ENV_NAME }}
-      TERRAFORM_DIRECTORY: aws
+      TERRAFORM_DIRECTORY: aws/ephemeral
     secrets: inherit
 
   oci_ephemeral:
@@ -51,7 +51,7 @@ jobs:
 
   status:
     runs-on: ubuntu-latest
-    needs: [aws, oci_ephemeral, oci_persistent]
+    needs: [aws_ephemeral, oci_ephemeral, oci_persistent]
     if: always()
     steps:
       - name: Check all jobs status
