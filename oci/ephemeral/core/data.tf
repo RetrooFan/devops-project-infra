@@ -3,7 +3,7 @@ data "oci_identity_availability_domains" "ads" {
 }
 
 data "oci_core_boot_volumes" "nixos_boot_volume" {
-  compartment_id = var.compartment_ocid
+  compartment_id      = var.compartment_ocid
   availability_domain = data.oci_identity_availability_domains.ads.availability_domains[0].name
 
   filter {
