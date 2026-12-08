@@ -79,8 +79,10 @@ resource "oci_core_instance" "nixos_vps" {
   }
 
   source_details {
-    source_type             = "image"
-    source_id               = var.nixos_image_26_05_aarch64_ocid
+    source_type             = "bootVolume"
+    source_id               = data.oci_core_boot_volumes.nixos_boot_volume.boot_volumes[0].id
     boot_volume_size_in_gbs = 50
   }
+
+  preserve_boot_volume = true
 }
