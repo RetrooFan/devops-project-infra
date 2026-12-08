@@ -5,7 +5,7 @@ module "core" {
 }
 
 data "oci_core_boot_volumes" "nixos_boot_volume_delete_after_import" {
-  compartment_id = var.compartment_ocid
+  compartment_id      = var.compartment_ocid
   availability_domain = module.core.availability_domain
 
   filter {
@@ -20,6 +20,6 @@ data "oci_core_boot_volumes" "nixos_boot_volume_delete_after_import" {
 }
 
 import {
-  to   = module.core.oci_core_boot_volume.nixos_boot_volume
+  to = module.core.oci_core_boot_volume.nixos_boot_volume
   id = data.oci_core_boot_volumes.nixos_boot_volume_delete_after_import.boot_volumes[0].id
 }
