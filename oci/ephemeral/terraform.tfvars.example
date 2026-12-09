@@ -1,4 +1,4 @@
-region                         = "region"
-compartment_ocid               = "compartment_ocid"
-env_name                       = "env_name"
-main_vcn_prefix                = "main_vcn_prefix"
+region           = "region"
+compartment_ocid = "compartment_ocid"
+env_name         = "env_name"
+main_vcn_prefix  = "main_vcn_prefix"
