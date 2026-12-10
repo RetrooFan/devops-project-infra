@@ -36,8 +36,8 @@ resource "oci_core_default_security_list" "main_vcn_sl" {
     source   = "0.0.0.0/0"
 
     tcp_options {
-      min = 22
-      max = 22
+      min = 80
+      max = 80
     }
   }
 
@@ -46,8 +46,8 @@ resource "oci_core_default_security_list" "main_vcn_sl" {
     source   = "0.0.0.0/0"
 
     tcp_options {
-      min = 80
-      max = 80
+      min = 443
+      max = 443
     }
   }
 
