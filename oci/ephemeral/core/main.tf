@@ -50,6 +50,16 @@ resource "oci_core_default_security_list" "main_vcn_sl" {
       max = 80
     }
   }
+
+  ingress_security_rules {
+    protocol = "6" # 6 = TCP
+    source   = "0.0.0.0/0"
+
+    tcp_options {
+      min = 55627
+      max = 55627
+    }
+  }
 }
 
 resource "oci_core_subnet" "main_vcn_subnet" {
