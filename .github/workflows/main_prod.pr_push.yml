@@ -39,13 +39,5 @@ jobs:
     secrets: inherit
 
   status:
-    runs-on: ubuntu-latest
     needs: [setup, aws_ephemeral, oci_ephemeral, oci_persistent]
-    if: always()
-    steps:
-      - name: Check all jobs status
-        run: |
-          if [[ "${{ contains(needs.*.result, 'failure') }}"   == "true" ||
-                "${{ contains(needs.*.result, 'cancelled') }}" == "true" ]]; then
-            exit 1
-          fi
+    uses: ./.github/workflows/status.yml
