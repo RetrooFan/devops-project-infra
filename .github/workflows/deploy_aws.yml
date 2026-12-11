@@ -47,7 +47,7 @@ jobs:
           sed -i 's/"repository_name"/"${{ vars.AWS_ECR_REPOSITORY_NAME }}-${{ inputs.ENV_NAME }}"/g' terraform.tfvars
 
       - name: Terraform Plan
-        uses: ./.github/actions/terraform-plan
+        uses: retroofan/devops-project-cicd/.github/actions/terraform-plan@main
         with:
           TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
 
