@@ -21,11 +21,10 @@ jobs:
         uses: actions/checkout@v5
 
       - name: Show config
-        uses: ./.github/actions/show-config
+        uses: retroofan/devops-project-cicd/.github/actions/show-config@main
         with:
-          TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
           ENV_NAME: ${{ inputs.ENV_NAME }}
-          ENABLED_APPLY: ${{ vars.ENABLED_APPLY }}
+          ENABLED_APPLY_VALUE: ${{ fromJson(vars.ENABLED_APPLY)[inputs.TERRAFORM_DIRECTORY] == true }}
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v6
