@@ -21,11 +21,10 @@ jobs:
         uses: actions/checkout@v5
 
       - name: Show config
-        uses: ./.github/actions/show-config
+        uses: retroofan/devops-project-cicd/.github/actions/show-config@main
         with:
-          TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
           ENV_NAME: ${{ inputs.ENV_NAME }}
-          ENABLED_APPLY: ${{ vars.ENABLED_APPLY }}
+          ENABLED_APPLY_VALUE: ${{ fromJson(vars.ENABLED_APPLY)[inputs.TERRAFORM_DIRECTORY] == true }}
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v6
@@ -34,21 +33,29 @@ jobs:
           aws-region: ${{ env.AWS_REGION }}
 
       - name: Configure 'backend.tf' file
-        working-directory: ${{ inputs.TERRAFORM_DIRECTORY }}
-        run: |
-          cp backend.tf.example backend.tf
-          sed -i 's/"bucket"/"${{ vars.BUCKET_NAME }}-${{ inputs.ENV_NAME }}"/g' backend.tf
-          sed -i 's/"region"/"${{ env.AWS_REGION }}"/g' backend.tf
+        uses: retroofan/devops-project-cicd/.github/actions/configure-file@main
+        with:
+          FILE_NAME: backend.tf
+          TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
+          VALUES: |
+            {
+              "bucket": "${{ vars.BUCKET_NAME }}-${{ inputs.ENV_NAME }}",
+              "region": "${{ env.AWS_REGION }}"
+            }
 
       - name: Configure 'terraform.tfvars' file
-        working-directory: ${{ inputs.TERRAFORM_DIRECTORY }}
-        run: |
-          cp terraform.tfvars.example terraform.tfvars
-          sed -i 's/"region"/"${{ env.AWS_REGION }}"/g' terraform.tfvars
-          sed -i 's/"repository_name"/"${{ vars.AWS_ECR_REPOSITORY_NAME }}-${{ inputs.ENV_NAME }}"/g' terraform.tfvars
+        uses: retroofan/devops-project-cicd/.github/actions/configure-file@main
+        with:
+          FILE_NAME: terraform.tfvars
+          TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
+          VALUES: |
+            {
+              "region": "${{ env.AWS_REGION }}",
+              "repository_name": "${{ vars.AWS_ECR_REPOSITORY_NAME }}-${{ inputs.ENV_NAME }}"
+            }
 
       - name: Terraform Plan
-        uses: ./.github/actions/terraform-plan
+        uses: retroofan/devops-project-cicd/.github/actions/terraform-plan@main
         with:
           TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
 
