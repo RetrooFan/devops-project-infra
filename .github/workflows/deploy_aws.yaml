@@ -55,7 +55,7 @@ jobs:
             }
 
       - name: Terraform Plan
-        uses: retroofan/devops-project-cicd/.github/actions/terraform-plan@main
+        uses: retroofan/devops-project-cicd/.github/actions/terraform-plan-old@main
         with:
           TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
 
