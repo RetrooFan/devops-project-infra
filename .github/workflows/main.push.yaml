@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   aws-ephemeral-plan-staging:
-    uses: ./.github/workflows/aws_plan_apply.yaml
+    uses: ./.github/workflows/aws.yaml
     with:
       ENV_NAME: staging
       TERRAFORM_DIRECTORY: ./aws/ephemeral
@@ -25,7 +25,7 @@ jobs:
     secrets: inherit
 
   oci-ephemeral-plan-staging:
-    uses: ./.github/workflows/oci_plan_apply.yaml
+    uses: ./.github/workflows/oci.yaml
     with:
       ENV_NAME: staging
       TERRAFORM_DIRECTORY: ./oci/ephemeral
@@ -35,7 +35,7 @@ jobs:
     secrets: inherit
 
   oci-persistent-plan-staging:
-    uses: ./.github/workflows/oci_plan_apply.yaml
+    uses: ./.github/workflows/oci.yaml
     with:
       ENV_NAME: staging
       TERRAFORM_DIRECTORY: ./oci/persistent
@@ -46,7 +46,7 @@ jobs:
 
   aws-ephemeral-apply-staging:
     needs: aws-ephemeral-plan-staging
-    uses: ./.github/workflows/aws_plan_apply.yaml
+    uses: ./.github/workflows/aws.yaml
     with:
       ENV_NAME: staging
       TERRAFORM_DIRECTORY: ./aws/ephemeral
@@ -57,7 +57,7 @@ jobs:
 
   oci-ephemeral-apply-staging:
     needs: oci-ephemeral-plan-staging
-    uses: ./.github/workflows/oci_plan_apply.yaml
+    uses: ./.github/workflows/oci.yaml
     with:
       ENV_NAME: staging
       TERRAFORM_DIRECTORY: ./oci/ephemeral
@@ -68,7 +68,7 @@ jobs:
 
   oci-persistent-apply-staging:
     needs: oci-persistent-plan-staging
-    uses: ./.github/workflows/oci_plan_apply.yaml
+    uses: ./.github/workflows/oci.yaml
     with:
       ENV_NAME: staging
       TERRAFORM_DIRECTORY: ./oci/persistent
@@ -79,7 +79,7 @@ jobs:
 
   aws-ephemeral-plan-prod:
     needs: aws-ephemeral-apply-staging
-    uses: ./.github/workflows/aws_plan_apply.yaml
+    uses: ./.github/workflows/aws.yaml
     with:
       ENV_NAME: prod-plan
       TERRAFORM_DIRECTORY: ./aws/ephemeral
@@ -90,7 +90,7 @@ jobs:
 
   oci-ephemeral-plan-prod:
     needs: oci-ephemeral-apply-staging
-    uses: ./.github/workflows/oci_plan_apply.yaml
+    uses: ./.github/workflows/oci.yaml
     with:
       ENV_NAME: prod-plan
       TERRAFORM_DIRECTORY: ./oci/ephemeral
@@ -101,7 +101,7 @@ jobs:
 
   oci-persistent-plan-prod:
     needs: oci-persistent-apply-staging
-    uses: ./.github/workflows/oci_plan_apply.yaml
+    uses: ./.github/workflows/oci.yaml
     with:
       ENV_NAME: prod-plan
       TERRAFORM_DIRECTORY: ./oci/persistent
@@ -112,7 +112,7 @@ jobs:
 
   aws-ephemeral-apply-prod:
     needs: aws-ephemeral-plan-prod
-    uses: ./.github/workflows/aws_plan_apply.yaml
+    uses: ./.github/workflows/aws.yaml
     with:
       ENV_NAME: prod
       TERRAFORM_DIRECTORY: ./aws/ephemeral
@@ -123,7 +123,7 @@ jobs:
 
   oci-ephemeral-apply-prod:
     needs: oci-ephemeral-plan-prod
-    uses: ./.github/workflows/oci_plan_apply.yaml
+    uses: ./.github/workflows/oci.yaml
     with:
       ENV_NAME: prod
       TERRAFORM_DIRECTORY: ./oci/ephemeral
@@ -134,7 +134,7 @@ jobs:
 
   oci-persistent-apply-prod:
     needs: oci-persistent-plan-prod
-    uses: ./.github/workflows/oci_plan_apply.yaml
+    uses: ./.github/workflows/oci.yaml
     with:
       ENV_NAME: prod
       TERRAFORM_DIRECTORY: ./oci/persistent
