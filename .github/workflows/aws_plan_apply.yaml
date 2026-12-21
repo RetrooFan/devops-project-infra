@@ -27,7 +27,6 @@ jobs:
     environment: ${{ inputs.ENV_NAME }}
     env:
       ENV_NAME: ${{ inputs.ENV_NAME == 'prod-plan' && 'prod' || inputs.ENV_NAME }}
-      AWS_REGION: ${{ inputs.AWS_REGION }}
 
     steps:
       - name: Show config
@@ -43,7 +42,7 @@ jobs:
         uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
-          aws-region: ${{ env.AWS_REGION }}
+          aws-region: ${{ inputs.AWS_REGION }}
 
       - name: Configure '${{ inputs.TERRAFORM_DIRECTORY }}/backend.tf' file
         uses: retroofan/devops-project-cicd/.github/actions/configure-file@main
@@ -53,7 +52,7 @@ jobs:
           VALUES: |
             {
               "bucket": "${{ vars.BUCKET_NAME }}-${{ env.ENV_NAME }}",
-              "region": "${{ env.AWS_REGION }}"
+              "region": "${{ inputs.AWS_REGION }}"
             }
 
       - name: Configure '${{ inputs.TERRAFORM_DIRECTORY }}/terraform.tfvars' file
@@ -63,7 +62,7 @@ jobs:
           TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
           VALUES: |
             {
-              "region": "${{ env.AWS_REGION }}",
+              "region": "${{ inputs.AWS_REGION }}",
               "repository_name": "${{ vars.AWS_ECR_REPOSITORY_NAME }}-${{ env.ENV_NAME }}"
             }
 
