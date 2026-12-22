@@ -13,15 +13,12 @@ on:
       AWS_REGION:
         required: true
         type: string
-      TERRAFORM_APPLY:
-        required: true
-        type: boolean
       SAVE_ARTIFACT:
         default: true
         type: boolean
 
 jobs:
-  aws:
+  aws-plan:
     runs-on: ubuntu-latest
     if: fromJson(vars.ENABLED_PLAN)[inputs.TERRAFORM_DIRECTORY] == true
     environment: ${{ inputs.ENV_NAME }}
@@ -33,7 +30,6 @@ jobs:
         uses: retroofan/devops-project-cicd/.github/actions/show-config@main
         with:
           ENV_NAME: ${{ inputs.ENV_NAME }}
-          ENABLED_APPLY_VALUE: ${{ fromJson(vars.ENABLED_APPLY)[inputs.TERRAFORM_DIRECTORY] == true }}
 
       - name: Checkout
         uses: actions/checkout@v5
@@ -73,17 +69,8 @@ jobs:
 
       - name: Terraform Plan, Encrypt Plan, Upload Encrypted Plan Artifact
         uses: retroofan/devops-project-cicd/.github/actions/terraform-plan@main
-        if: inputs.TERRAFORM_APPLY != true
         with:
           TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
           ARTIFACT_NAME: ${{ inputs.ARTIFACT_NAME }}
           PLAN_ENCRYPTION_KEY: ${{ secrets.PLAN_ENCRYPTION_KEY }}
           SAVE_ARTIFACT: ${{ inputs.SAVE_ARTIFACT }}
-
-      - name: Download Encrypted Plan Artifact, Decrypt Plan, Terraform Apply, Delete Encrypted Plan Artifact
-        uses: retroofan/devops-project-cicd/.github/actions/terraform-apply@main
-        if: inputs.TERRAFORM_APPLY == true && fromJson(vars.ENABLED_APPLY)[inputs.TERRAFORM_DIRECTORY] == true
-        with:
-          TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
-          ARTIFACT_NAME: ${{ inputs.ARTIFACT_NAME }}
-          PLAN_ENCRYPTION_KEY: ${{ secrets.PLAN_ENCRYPTION_KEY }}
