@@ -1,4 +1,6 @@
 resource "aws_ecr_repository" "devops_project" {
+  count = var.env_name == "prod" ? 1 : 0
+
   name                 = var.repository_name
   image_tag_mutability = "IMMUTABLE"
 
@@ -12,7 +14,9 @@ resource "aws_ecr_repository" "devops_project" {
 }
 
 resource "aws_ecr_lifecycle_policy" "devops_project" {
-  repository = aws_ecr_repository.devops_project.name
+  count = var.env_name == "prod" ? 1 : 0
+
+  repository = aws_ecr_repository.devops_project[0].name
 
   policy = jsonencode({
     rules = [

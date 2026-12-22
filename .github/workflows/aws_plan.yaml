@@ -59,6 +59,7 @@ jobs:
           VALUES: |
             {
               "region": "${{ inputs.AWS_REGION }}",
+              "env_name": "${{ env.ENV_NAME }}",
               "repository_name": "${{ vars.AWS_ECR_REPOSITORY_NAME }}-${{ env.ENV_NAME }}"
             }
 
