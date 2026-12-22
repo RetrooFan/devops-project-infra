@@ -14,135 +14,74 @@ permissions:
   actions: write
 
 jobs:
-  aws-ephemeral-plan-staging:
-    uses: ./.github/workflows/aws_plan_apply.yaml
+  aws-ephemeral-staging:
+    uses: ./.github/workflows/aws.yaml
     with:
-      ENV_NAME: staging
+      ENV_NAME_PLAN: staging
+      ENV_NAME_APPLY: staging
       TERRAFORM_DIRECTORY: ./aws/ephemeral
       ARTIFACT_NAME: aws-ephemeral-tfplan-staging
       AWS_REGION: eu-central-1
-      TERRAFORM_APPLY: false
     secrets: inherit
 
-  oci-ephemeral-plan-staging:
-    uses: ./.github/workflows/oci_plan_apply.yaml
+  oci-ephemeral-staging:
+    uses: ./.github/workflows/oci.yaml
     with:
-      ENV_NAME: staging
+      ENV_NAME_PLAN: staging
+      ENV_NAME_APPLY: staging
       TERRAFORM_DIRECTORY: ./oci/ephemeral
       ARTIFACT_NAME: oci-ephemeral-tfplan-staging
       OCI_REGION: eu-frankfurt-1
-      TERRAFORM_APPLY: false
     secrets: inherit
 
-  oci-persistent-plan-staging:
-    uses: ./.github/workflows/oci_plan_apply.yaml
+  oci-persistent-staging:
+    needs: oci-ephemeral-staging
+    uses: ./.github/workflows/oci.yaml
     with:
-      ENV_NAME: staging
+      ENV_NAME_PLAN: staging
+      ENV_NAME_APPLY: staging
       TERRAFORM_DIRECTORY: ./oci/persistent
       ARTIFACT_NAME: oci-persistent-tfplan-staging
       OCI_REGION: eu-frankfurt-1
-      TERRAFORM_APPLY: false
     secrets: inherit
 
-  aws-ephemeral-apply-staging:
-    needs: aws-ephemeral-plan-staging
-    uses: ./.github/workflows/aws_plan_apply.yaml
-    with:
-      ENV_NAME: staging
-      TERRAFORM_DIRECTORY: ./aws/ephemeral
-      ARTIFACT_NAME: aws-ephemeral-tfplan-staging
-      AWS_REGION: eu-central-1
-      TERRAFORM_APPLY: true
-    secrets: inherit
+  staging-ready:
+    needs: [aws-ephemeral-staging, oci-persistent-staging]
+    uses: retroofan/devops-project-cicd/.github/workflows/status.yaml@main
 
-  oci-ephemeral-apply-staging:
-    needs: oci-ephemeral-plan-staging
-    uses: ./.github/workflows/oci_plan_apply.yaml
+  aws-ephemeral-prod:
+    needs: staging-ready
+    uses: ./.github/workflows/aws.yaml
     with:
-      ENV_NAME: staging
-      TERRAFORM_DIRECTORY: ./oci/ephemeral
-      ARTIFACT_NAME: oci-ephemeral-tfplan-staging
-      OCI_REGION: eu-frankfurt-1
-      TERRAFORM_APPLY: true
-    secrets: inherit
-
-  oci-persistent-apply-staging:
-    needs: oci-persistent-plan-staging
-    uses: ./.github/workflows/oci_plan_apply.yaml
-    with:
-      ENV_NAME: staging
-      TERRAFORM_DIRECTORY: ./oci/persistent
-      ARTIFACT_NAME: oci-persistent-tfplan-staging
-      OCI_REGION: eu-frankfurt-1
-      TERRAFORM_APPLY: true
-    secrets: inherit
-
-  aws-ephemeral-plan-prod:
-    needs: aws-ephemeral-apply-staging
-    uses: ./.github/workflows/aws_plan_apply.yaml
-    with:
-      ENV_NAME: prod-plan
+      ENV_NAME_PLAN: prod-plan
+      ENV_NAME_APPLY: prod
       TERRAFORM_DIRECTORY: ./aws/ephemeral
       ARTIFACT_NAME: aws-ephemeral-tfplan-prod
       AWS_REGION: eu-central-1
-      TERRAFORM_APPLY: false
     secrets: inherit
 
-  oci-ephemeral-plan-prod:
-    needs: oci-ephemeral-apply-staging
-    uses: ./.github/workflows/oci_plan_apply.yaml
+  oci-ephemeral-prod:
+    needs: staging-ready
+    uses: ./.github/workflows/oci.yaml
     with:
-      ENV_NAME: prod-plan
+      ENV_NAME_PLAN: prod-plan
+      ENV_NAME_APPLY: prod
       TERRAFORM_DIRECTORY: ./oci/ephemeral
       ARTIFACT_NAME: oci-ephemeral-tfplan-prod
       OCI_REGION: eu-frankfurt-1
-      TERRAFORM_APPLY: false
     secrets: inherit
 
-  oci-persistent-plan-prod:
-    needs: oci-persistent-apply-staging
-    uses: ./.github/workflows/oci_plan_apply.yaml
+  oci-persistent-prod:
+    needs: oci-ephemeral-prod
+    uses: ./.github/workflows/oci.yaml
     with:
-      ENV_NAME: prod-plan
+      ENV_NAME_PLAN: prod-plan
+      ENV_NAME_APPLY: prod
       TERRAFORM_DIRECTORY: ./oci/persistent
       ARTIFACT_NAME: oci-persistent-tfplan-prod
       OCI_REGION: eu-frankfurt-1
-      TERRAFORM_APPLY: false
-    secrets: inherit
-
-  aws-ephemeral-apply-prod:
-    needs: aws-ephemeral-plan-prod
-    uses: ./.github/workflows/aws_plan_apply.yaml
-    with:
-      ENV_NAME: prod
-      TERRAFORM_DIRECTORY: ./aws/ephemeral
-      ARTIFACT_NAME: aws-ephemeral-tfplan-prod
-      AWS_REGION: eu-central-1
-      TERRAFORM_APPLY: true
-    secrets: inherit
-
-  oci-ephemeral-apply-prod:
-    needs: oci-ephemeral-plan-prod
-    uses: ./.github/workflows/oci_plan_apply.yaml
-    with:
-      ENV_NAME: prod
-      TERRAFORM_DIRECTORY: ./oci/ephemeral
-      ARTIFACT_NAME: oci-ephemeral-tfplan-prod
-      OCI_REGION: eu-frankfurt-1
-      TERRAFORM_APPLY: true
-    secrets: inherit
-
-  oci-persistent-apply-prod:
-    needs: oci-persistent-plan-prod
-    uses: ./.github/workflows/oci_plan_apply.yaml
-    with:
-      ENV_NAME: prod
-      TERRAFORM_DIRECTORY: ./oci/persistent
-      ARTIFACT_NAME: oci-persistent-tfplan-prod
-      OCI_REGION: eu-frankfurt-1
-      TERRAFORM_APPLY: true
     secrets: inherit
 
   status:
-    needs: [aws-ephemeral-apply-prod, oci-ephemeral-apply-prod, oci-persistent-apply-prod]
+    needs: [aws-ephemeral-prod, oci-persistent-prod]
     uses: retroofan/devops-project-cicd/.github/workflows/status.yaml@main

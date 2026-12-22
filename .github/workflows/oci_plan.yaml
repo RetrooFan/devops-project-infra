@@ -10,39 +10,39 @@ on:
       ARTIFACT_NAME:
         required: true
         type: string
-      AWS_REGION:
+      OCI_REGION:
         required: true
         type: string
-      TERRAFORM_APPLY:
-        required: true
-        type: boolean
       SAVE_ARTIFACT:
         default: true
         type: boolean
 
 jobs:
-  plan-apply:
+  oci-plan:
     runs-on: ubuntu-latest
     if: fromJson(vars.ENABLED_PLAN)[inputs.TERRAFORM_DIRECTORY] == true
     environment: ${{ inputs.ENV_NAME }}
     env:
       ENV_NAME: ${{ inputs.ENV_NAME == 'prod-plan' && 'prod' || inputs.ENV_NAME }}
+      OCI_CLI_AUTH: security_token
 
     steps:
       - name: Show config
         uses: retroofan/devops-project-cicd/.github/actions/show-config@main
         with:
           ENV_NAME: ${{ inputs.ENV_NAME }}
-          ENABLED_APPLY_VALUE: ${{ fromJson(vars.ENABLED_APPLY)[inputs.TERRAFORM_DIRECTORY] == true }}
 
       - name: Checkout
         uses: actions/checkout@v5
 
-      - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v6
+      - name: Configure OCI credentials
+        uses: gtrevorrow/oci-token-exchange-action@e8b0200e63131e48bc425ea4abf99135201b1e40 # v2.0.0
         with:
-          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
-          aws-region: ${{ inputs.AWS_REGION }}
+          oidc_client_identifier: ${{ secrets.OCI_OIDC_CLIENT_IDENTIFIER }}
+          domain_base_url: ${{ vars.OCI_DOMAIN_URL }}
+          oci_tenancy: ${{ vars.OCI_TENANCY_OCID }}
+          oci_region: ${{ inputs.OCI_REGION }}
+          oci_profile: DEFAULT
 
       - name: Configure '${{ inputs.TERRAFORM_DIRECTORY }}/backend.tf' file
         uses: retroofan/devops-project-cicd/.github/actions/configure-file@main
@@ -52,7 +52,8 @@ jobs:
           VALUES: |
             {
               "bucket": "${{ vars.BUCKET_NAME }}-${{ env.ENV_NAME }}",
-              "region": "${{ inputs.AWS_REGION }}"
+              "namespace": "${{ vars.OCI_NAMESPACE }}",
+              "region": "${{ inputs.OCI_REGION }}"
             }
 
       - name: Configure '${{ inputs.TERRAFORM_DIRECTORY }}/terraform.tfvars' file
@@ -62,8 +63,10 @@ jobs:
           TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
           VALUES: |
             {
-              "region": "${{ inputs.AWS_REGION }}",
-              "repository_name": "${{ vars.AWS_ECR_REPOSITORY_NAME }}-${{ env.ENV_NAME }}"
+              "region": "${{ inputs.OCI_REGION }}",
+              "compartment_ocid": "${{ vars.OCI_TENANCY_OCID }}",
+              "env_name": "${{ env.ENV_NAME }}",
+              "main_vcn_prefix": "${{ vars.MAIN_VCN_PREFIX }}"
             }
 
       - name: Setup Terraform, Terraform Format, Terraform Init
@@ -73,17 +76,8 @@ jobs:
 
       - name: Terraform Plan, Encrypt Plan, Upload Encrypted Plan Artifact
         uses: retroofan/devops-project-cicd/.github/actions/terraform-plan@main
-        if: inputs.TERRAFORM_APPLY != true
         with:
           TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
           ARTIFACT_NAME: ${{ inputs.ARTIFACT_NAME }}
           PLAN_ENCRYPTION_KEY: ${{ secrets.PLAN_ENCRYPTION_KEY }}
           SAVE_ARTIFACT: ${{ inputs.SAVE_ARTIFACT }}
-
-      - name: Download Encrypted Plan Artifact, Decrypt Plan, Terraform Apply, Delete Encrypted Plan Artifact
-        uses: retroofan/devops-project-cicd/.github/actions/terraform-apply@main
-        if: inputs.TERRAFORM_APPLY == true && fromJson(vars.ENABLED_APPLY)[inputs.TERRAFORM_DIRECTORY] == true
-        with:
-          TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
-          ARTIFACT_NAME: ${{ inputs.ARTIFACT_NAME }}
-          PLAN_ENCRYPTION_KEY: ${{ secrets.PLAN_ENCRYPTION_KEY }}
