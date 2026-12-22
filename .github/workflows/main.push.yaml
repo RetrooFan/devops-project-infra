@@ -58,8 +58,12 @@ jobs:
       OCI_REGION: eu-frankfurt-1
     secrets: inherit
 
+  staging-ready:
+    needs: [aws-ephemeral-apply-staging, oci-persistent-staging]
+    uses: retroofan/devops-project-cicd/.github/workflows/status.yaml@main
+
   aws-ephemeral-plan-prod:
-    needs: aws-ephemeral-apply-staging
+    needs: staging-ready
     uses: ./.github/workflows/aws_plan.yaml
     with:
       ENV_NAME: prod-plan
@@ -81,7 +85,7 @@ jobs:
     secrets: inherit
 
   oci-ephemeral-prod:
-    needs: oci-persistent-staging
+    needs: staging-ready
     uses: ./.github/workflows/oci.yaml
     with:
       ENV_NAME_PLAN: prod-plan
