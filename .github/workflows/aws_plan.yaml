@@ -60,7 +60,7 @@ jobs:
             {
               "region": "${{ inputs.AWS_REGION }}",
               "env_name": "${{ env.ENV_NAME }}",
-              "repository_name": "${{ vars.AWS_ECR_REPOSITORY_NAME }}-${{ env.ENV_NAME }}"
+              "repository_name": "${{ vars.AWS_ECR_REPOSITORY_NAME }}"
             }
 
       - name: Setup Terraform, Terraform Format, Terraform Init
