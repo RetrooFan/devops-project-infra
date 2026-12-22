@@ -107,5 +107,5 @@ jobs:
     secrets: inherit
 
   status:
-    needs: [aws-ephemeral-apply-prod, oci-ephemeral-prod, oci-persistent-prod]
+    needs: [aws-ephemeral-apply-prod, oci-persistent-prod]
     uses: retroofan/devops-project-cicd/.github/workflows/status.yaml@main
