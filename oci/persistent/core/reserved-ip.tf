@@ -20,6 +20,14 @@ data "oci_core_private_ips" "nixos_vps_private_ips" {
   ip_address = data.oci_core_instances.nixos_vps.instances[0].private_ip
 }
 
-data "oci_identity_availability_domains" "ads" {
+resource "oci_core_public_ip" "reserved_ip_0" {
   compartment_id = var.compartment_ocid
+  display_name   = "reserved-ip-0-${var.env_name}"
+  lifetime       = "RESERVED"
+
+  lifecycle {
+    prevent_destroy = true
+  }
+
+  private_ip_id = data.oci_core_private_ips.nixos_vps_private_ips.private_ips[0].id
 }

@@ -1,13 +1,5 @@
-resource "oci_core_public_ip" "reserved_ip_0" {
+data "oci_identity_availability_domains" "ads" {
   compartment_id = var.compartment_ocid
-  display_name   = "reserved-ip-0-${var.env_name}"
-  lifetime       = "RESERVED"
-
-  lifecycle {
-    prevent_destroy = true
-  }
-
-  private_ip_id = data.oci_core_private_ips.nixos_vps_private_ips.private_ips[0].id
 }
 
 resource "oci_core_boot_volume" "nixos_boot_volume" {
