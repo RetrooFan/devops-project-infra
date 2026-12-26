@@ -16,6 +16,12 @@ on:
       APPLY:
         default: false
         type: boolean
+      BACKEND_FILE_VALUES:
+        default: ''
+        type: string
+      TERRAFORM_VARS_FILE_VALUES:
+        default: ''
+        type: string
 
 jobs:
   aws-plan-apply:
@@ -46,11 +52,7 @@ jobs:
         with:
           TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
           FILE_NAME: backend.tf
-          VALUES: |
-            {
-              "bucket": "${{ vars.BUCKET_NAME }}-${{ env.ENV_NAME }}",
-              "region": "${{ inputs.AWS_REGION }}"
-            }
+          VALUES: ${{ inputs.BACKEND_FILE_VALUES }}
 
       - name: Configure '${{ inputs.TERRAFORM_DIRECTORY }}/terraform.tfvars' file
         uses: retroofan/devops-project-cicd/.github/actions/configure-file@main
@@ -58,12 +60,7 @@ jobs:
         with:
           TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
           FILE_NAME: terraform.tfvars
-          VALUES: |
-            {
-              "region": "${{ inputs.AWS_REGION }}",
-              "env_name": "${{ env.ENV_NAME }}",
-              "repository_name": "${{ vars.AWS_ECR_REPOSITORY_NAME }}"
-            }
+          VALUES: ${{ inputs.TERRAFORM_VARS_FILE_VALUES }}
 
       - name: Setup Terraform, Terraform Format, Terraform Init
         uses: retroofan/devops-project-cicd/.github/actions/terraform-init@main
