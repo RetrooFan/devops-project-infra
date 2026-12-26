@@ -13,11 +13,14 @@ on:
       PLAN_FILE_NAME:
         default: ''
         type: string
+      APPLY:
+        default: false
+        type: boolean
 
 jobs:
-  oci-plan:
+  oci-plan-apply:
+    name: ${{ inputs.APPLY == true && 'oci-apply' || 'oci-plan' }}
     runs-on: ubuntu-latest
-    if: fromJson(vars.ENABLED_PLAN)[inputs.TERRAFORM_DIRECTORY] == true
     environment: ${{ inputs.ENV_NAME }}
     env:
       ENV_NAME: ${{ inputs.ENV_NAME == 'prod-plan' && 'prod' || inputs.ENV_NAME }}
@@ -46,6 +49,7 @@ jobs:
 
       - name: Configure '${{ inputs.TERRAFORM_DIRECTORY }}/backend.tf' file
         uses: retroofan/devops-project-cicd/.github/actions/configure-file@main
+        if: inputs.APPLY != true
         with:
           TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
           FILE_NAME: backend.tf
@@ -58,6 +62,7 @@ jobs:
 
       - name: Configure '${{ inputs.TERRAFORM_DIRECTORY }}/terraform.tfvars' file
         uses: retroofan/devops-project-cicd/.github/actions/configure-file@main
+        if: inputs.APPLY != true
         with:
           TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
           FILE_NAME: terraform.tfvars
@@ -76,6 +81,17 @@ jobs:
 
       - name: Terraform Plan, Upload Plan
         uses: retroofan/devops-project-cicd/.github/actions/terraform-plan@main
+        if: inputs.APPLY != true
+        with:
+          TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
+          BUCKET_PROVIDER: oci
+          OCI_NAMESPACE: ${{ secrets.OCI_NAMESPACE }}
+          BUCKET_NAME: ${{ vars.BUCKET_NAME }}-${{ env.ENV_NAME }}
+          PLAN_FILE_NAME: ${{ inputs.PLAN_FILE_NAME }}
+
+      - name: Download And Remove Plan, Terraform Apply
+        uses: retroofan/devops-project-cicd/.github/actions/terraform-apply@main
+        if: inputs.APPLY == true
         with:
           TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
           BUCKET_PROVIDER: oci
