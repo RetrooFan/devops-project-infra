@@ -14,34 +14,37 @@ concurrency:
 
 jobs:
   aws-ephemeral-staging:
-    uses: ./.github/workflows/aws.yaml
+    uses: ./.github/workflows/apply.yaml
     with:
       ENV_NAME_PLAN: staging
       ENV_NAME_APPLY: staging
       TERRAFORM_DIRECTORY: ./aws/ephemeral
-      AWS_REGION: eu-central-1
+      REGION: eu-central-1
       PLAN_FILE_NAME: infra-ephemeral-staging
+      PROVIDER: aws
     secrets: inherit
 
   oci-ephemeral-staging:
-    uses: ./.github/workflows/oci.yaml
+    uses: ./.github/workflows/apply.yaml
     with:
       ENV_NAME_PLAN: staging
       ENV_NAME_APPLY: staging
       TERRAFORM_DIRECTORY: ./oci/ephemeral
-      OCI_REGION: eu-frankfurt-1
+      REGION: eu-frankfurt-1
       PLAN_FILE_NAME: infra-ephemeral-staging
+      PROVIDER: oci
     secrets: inherit
 
   oci-persistent-staging:
     needs: oci-ephemeral-staging
-    uses: ./.github/workflows/oci.yaml
+    uses: ./.github/workflows/apply.yaml
     with:
       ENV_NAME_PLAN: staging
       ENV_NAME_APPLY: staging
       TERRAFORM_DIRECTORY: ./oci/persistent
-      OCI_REGION: eu-frankfurt-1
+      REGION: eu-frankfurt-1
       PLAN_FILE_NAME: infra-persistent-staging
+      PROVIDER: oci
     secrets: inherit
 
   staging-ready:
@@ -50,35 +53,38 @@ jobs:
 
   aws-ephemeral-prod:
     needs: staging-ready
-    uses: ./.github/workflows/aws.yaml
+    uses: ./.github/workflows/apply.yaml
     with:
       ENV_NAME_PLAN: prod-plan
       ENV_NAME_APPLY: prod
       TERRAFORM_DIRECTORY: ./aws/ephemeral
-      AWS_REGION: eu-central-1
+      REGION: eu-central-1
       PLAN_FILE_NAME: infra-ephemeral-prod
+      PROVIDER: aws
     secrets: inherit
 
   oci-ephemeral-prod:
     needs: staging-ready
-    uses: ./.github/workflows/oci.yaml
+    uses: ./.github/workflows/apply.yaml
     with:
       ENV_NAME_PLAN: prod-plan
       ENV_NAME_APPLY: prod
       TERRAFORM_DIRECTORY: ./oci/ephemeral
-      OCI_REGION: eu-frankfurt-1
+      REGION: eu-frankfurt-1
       PLAN_FILE_NAME: infra-ephemeral-prod
+      PROVIDER: oci
     secrets: inherit
 
   oci-persistent-prod:
     needs: oci-ephemeral-prod
-    uses: ./.github/workflows/oci.yaml
+    uses: ./.github/workflows/apply.yaml
     with:
       ENV_NAME_PLAN: prod-plan
       ENV_NAME_APPLY: prod
       TERRAFORM_DIRECTORY: ./oci/persistent
-      OCI_REGION: eu-frankfurt-1
+      REGION: eu-frankfurt-1
       PLAN_FILE_NAME: infra-persistent-prod
+      PROVIDER: oci
     secrets: inherit
 
   status:
