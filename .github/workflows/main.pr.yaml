@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   aws-ephemeral-plan-staging:
-    uses: ./.github/workflows/aws_plan.yaml
+    uses: ./.github/workflows/aws_plan_apply.yaml
     with:
       ENV_NAME: staging
       TERRAFORM_DIRECTORY: ./aws/ephemeral
@@ -18,7 +18,7 @@ jobs:
     secrets: inherit
 
   oci-ephemeral-plan-staging:
-    uses: ./.github/workflows/oci_plan.yaml
+    uses: ./.github/workflows/oci_plan_apply.yaml
     with:
       ENV_NAME: staging
       TERRAFORM_DIRECTORY: ./oci/ephemeral
@@ -26,7 +26,7 @@ jobs:
     secrets: inherit
 
   oci-persistent-plan-staging:
-    uses: ./.github/workflows/oci_plan.yaml
+    uses: ./.github/workflows/oci_plan_apply.yaml
     with:
       ENV_NAME: staging
       TERRAFORM_DIRECTORY: ./oci/persistent
