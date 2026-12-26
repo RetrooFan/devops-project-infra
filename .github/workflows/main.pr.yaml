@@ -14,9 +14,7 @@ jobs:
     with:
       ENV_NAME: staging
       TERRAFORM_DIRECTORY: ./aws/ephemeral
-      ARTIFACT_NAME: aws-ephemeral-tfplan-staging
       AWS_REGION: eu-central-1
-      SAVE_ARTIFACT: false
     secrets: inherit
 
   oci-ephemeral-plan-staging:
@@ -24,9 +22,7 @@ jobs:
     with:
       ENV_NAME: staging
       TERRAFORM_DIRECTORY: ./oci/ephemeral
-      ARTIFACT_NAME: oci-ephemeral-tfplan-staging
       OCI_REGION: eu-frankfurt-1
-      SAVE_ARTIFACT: false
     secrets: inherit
 
   oci-persistent-plan-staging:
@@ -34,9 +30,7 @@ jobs:
     with:
       ENV_NAME: staging
       TERRAFORM_DIRECTORY: ./oci/persistent
-      ARTIFACT_NAME: oci-persistent-tfplan-staging
       OCI_REGION: eu-frankfurt-1
-      SAVE_ARTIFACT: false
     secrets: inherit
 
   status:
