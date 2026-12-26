@@ -13,9 +13,13 @@ on:
       PLAN_FILE_NAME:
         default: ''
         type: string
+      APPLY:
+        default: false
+        type: boolean
 
 jobs:
-  aws-plan:
+  aws-plan-apply:
+    name: ${{ inputs.APPLY == true && 'aws-apply' || 'aws-plan' }}
     runs-on: ubuntu-latest
     environment: ${{ inputs.ENV_NAME }}
     env:
@@ -38,6 +42,7 @@ jobs:
 
       - name: Configure '${{ inputs.TERRAFORM_DIRECTORY }}/backend.tf' file
         uses: retroofan/devops-project-cicd/.github/actions/configure-file@main
+        if: inputs.APPLY != true
         with:
           TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
           FILE_NAME: backend.tf
@@ -49,6 +54,7 @@ jobs:
 
       - name: Configure '${{ inputs.TERRAFORM_DIRECTORY }}/terraform.tfvars' file
         uses: retroofan/devops-project-cicd/.github/actions/configure-file@main
+        if: inputs.APPLY != true
         with:
           TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
           FILE_NAME: terraform.tfvars
@@ -66,6 +72,16 @@ jobs:
 
       - name: Terraform Plan, Upload Plan
         uses: retroofan/devops-project-cicd/.github/actions/terraform-plan@main
+        if: inputs.APPLY != true
+        with:
+          TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
+          BUCKET_PROVIDER: aws
+          BUCKET_NAME: ${{ vars.BUCKET_NAME }}-${{ env.ENV_NAME }}
+          PLAN_FILE_NAME: ${{ inputs.PLAN_FILE_NAME }}
+
+      - name: Download And Remove Plan, Terraform Apply
+        uses: retroofan/devops-project-cicd/.github/actions/terraform-apply@main
+        if: inputs.APPLY == true
         with:
           TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
           BUCKET_PROVIDER: aws
