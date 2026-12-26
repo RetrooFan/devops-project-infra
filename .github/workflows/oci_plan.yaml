@@ -52,7 +52,7 @@ jobs:
           VALUES: |
             {
               "bucket": "${{ vars.BUCKET_NAME }}-${{ env.ENV_NAME }}",
-              "namespace": "${{ vars.OCI_NAMESPACE }}",
+              "namespace": "${{ secrets.OCI_NAMESPACE }}",
               "region": "${{ inputs.OCI_REGION }}"
             }
 
