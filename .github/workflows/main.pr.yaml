@@ -15,6 +15,17 @@ jobs:
       ENV_NAME: staging
       TERRAFORM_DIRECTORY: ./aws/ephemeral
       AWS_REGION: eu-central-1
+      BACKEND_FILE_VALUES: |
+        {
+          "bucket": "${{ vars.BUCKET_NAME }}-staging",
+          "region": "eu-central-1"
+        }
+      TERRAFORM_VARS_FILE_VALUES: |
+        {
+          "region": "eu-central-1",
+          "env_name": "staging",
+          "repository_name": "${{ vars.AWS_ECR_REPOSITORY_NAME }}"
+        }
     secrets: inherit
 
   oci-ephemeral-plan-staging:

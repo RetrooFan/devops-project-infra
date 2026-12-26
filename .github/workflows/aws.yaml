@@ -25,6 +25,17 @@ jobs:
       TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
       AWS_REGION: ${{ inputs.AWS_REGION }}
       PLAN_FILE_NAME: ${{ inputs.PLAN_FILE_NAME }}
+      BACKEND_FILE_VALUES: |
+        {
+          "bucket": "${{ vars.BUCKET_NAME }}-${{ inputs.ENV_NAME_APPLY }}",
+          "region": "${{ inputs.AWS_REGION }}"
+        }
+      TERRAFORM_VARS_FILE_VALUES: |
+        {
+          "region": "${{ inputs.AWS_REGION }}",
+          "env_name": "${{ inputs.ENV_NAME_APPLY }}",
+          "repository_name": "${{ vars.AWS_ECR_REPOSITORY_NAME }}"
+        }
     secrets: inherit
 
   aws-apply:
