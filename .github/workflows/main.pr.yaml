@@ -36,3 +36,6 @@ jobs:
   status:
     needs: [aws-ephemeral-plan-staging, oci-ephemeral-plan-staging, oci-persistent-plan-staging]
     uses: retroofan/devops-project-cicd/.github/workflows/status.yaml@main
+    if: always()
+    with:
+      needs_json: ${{ toJSON(needs) }}
