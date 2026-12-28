@@ -14,7 +14,7 @@ on:
         required: true
         type: string
       PLAN_FILE_NAME:
-        required: true
+        default: ''
         type: string
 
 jobs:
@@ -25,11 +25,24 @@ jobs:
       TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
       AWS_REGION: ${{ inputs.AWS_REGION }}
       PLAN_FILE_NAME: ${{ inputs.PLAN_FILE_NAME }}
-    secrets: inherit
+    secrets:
+      AWS_ROLE_ARN: ${{ secrets.AWS_ROLE_ARN }}
+      BACKEND_FILE_VALUES: |
+        {
+          "bucket": "${{ vars.BUCKET_NAME }}-${{ inputs.ENV_NAME_APPLY }}",
+          "region": "${{ inputs.AWS_REGION }}"
+        }
+      TERRAFORM_FILE_VALUES: |
+        {
+          "region": "${{ inputs.AWS_REGION }}",
+          "env_name": "${{ inputs.ENV_NAME_APPLY }}",
+          "repository_name": "${{ vars.AWS_ECR_REPOSITORY_NAME }}"
+        }
 
   aws-apply:
     needs: aws-plan
     uses: ./.github/workflows/aws_plan_apply.yaml
+    if: inputs.PLAN_FILE_NAME != ''
     with:
       ENV_NAME: ${{ inputs.ENV_NAME_APPLY }}
       TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
