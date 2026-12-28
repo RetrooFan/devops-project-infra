@@ -45,7 +45,8 @@ jobs:
     secrets: inherit
 
   staging-ready:
-    needs: [aws-ephemeral-staging, oci-ephemeral-staging, oci-persistent-staging]
+    needs:
+      [aws-ephemeral-staging, oci-ephemeral-staging, oci-persistent-staging]
     uses: retroofan/devops-project-cicd/.github/workflows/status.yaml@main
     if: always()
     with:
@@ -85,7 +86,13 @@ jobs:
     secrets: inherit
 
   status:
-    needs: [staging-ready, aws-ephemeral-prod, oci-ephemeral-prod, oci-persistent-prod]
+    needs:
+      [
+        staging-ready,
+        aws-ephemeral-prod,
+        oci-ephemeral-prod,
+        oci-persistent-prod,
+      ]
     uses: retroofan/devops-project-cicd/.github/workflows/status.yaml@main
     if: always()
     with:

@@ -38,7 +38,8 @@ jobs:
     secrets: inherit
 
   status:
-    needs: [aws-ephemeral-staging, oci-ephemeral-staging, oci-persistent-staging]
+    needs:
+      [aws-ephemeral-staging, oci-ephemeral-staging, oci-persistent-staging]
     uses: retroofan/devops-project-cicd/.github/workflows/status.yaml@main
     if: always()
     with:
