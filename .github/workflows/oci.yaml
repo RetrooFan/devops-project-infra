@@ -24,8 +24,11 @@ jobs:
       ENV_NAME: ${{ inputs.ENV_NAME_PLAN }}
       TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
       REGION: ${{ inputs.OCI_REGION }}
+      BUCKET_NAME: ${{ vars.BUCKET_NAME }}
       PLAN_FILE_NAME: ${{ inputs.PLAN_FILE_NAME }}
     secrets:
+      OCI_DOMAIN_URL: ${{ secrets.OCI_DOMAIN_URL }}
+      OCI_TENANCY_OCID: ${{ secrets.OCI_TENANCY_OCID }}
       OCI_OIDC_CLIENT_IDENTIFIER: ${{ secrets.OCI_OIDC_CLIENT_IDENTIFIER }}
       OCI_NAMESPACE: ${{ secrets.OCI_NAMESPACE }}
       BACKEND_FILE_VALUES: |
@@ -37,7 +40,7 @@ jobs:
       TERRAFORM_FILE_VALUES: |
         {
           "region": "${{ inputs.OCI_REGION }}",
-          "compartment_ocid": "${{ vars.OCI_TENANCY_OCID }}",
+          "compartment_ocid": "${{ secrets.OCI_TENANCY_OCID }}",
           "env_name": "${{ inputs.ENV_NAME_APPLY }}",
           "main_vcn_prefix": "${{ vars.MAIN_VCN_PREFIX }}"
         }
@@ -50,8 +53,11 @@ jobs:
       ENV_NAME: ${{ inputs.ENV_NAME_APPLY }}
       TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
       REGION: ${{ inputs.OCI_REGION }}
+      BUCKET_NAME: ${{ vars.BUCKET_NAME }}
       PLAN_FILE_NAME: ${{ inputs.PLAN_FILE_NAME }}
       APPLY: true
     secrets:
+      OCI_DOMAIN_URL: ${{ secrets.OCI_DOMAIN_URL }}
+      OCI_TENANCY_OCID: ${{ secrets.OCI_TENANCY_OCID }}
       OCI_OIDC_CLIENT_IDENTIFIER: ${{ secrets.OCI_OIDC_CLIENT_IDENTIFIER }}
       OCI_NAMESPACE: ${{ secrets.OCI_NAMESPACE }}
