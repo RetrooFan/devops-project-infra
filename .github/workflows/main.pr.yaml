@@ -9,32 +9,36 @@ permissions:
   id-token: write
 
 jobs:
-  aws-ephemeral-plan-staging:
-    uses: ./.github/workflows/aws_plan_apply.yaml
+  aws-ephemeral-staging:
+    uses: ./.github/workflows/aws.yaml
     with:
-      ENV_NAME: staging
+      ENV_NAME_PLAN: staging
+      ENV_NAME_APPLY: staging
       TERRAFORM_DIRECTORY: ./aws/ephemeral
       AWS_REGION: eu-central-1
     secrets: inherit
 
-  oci-ephemeral-plan-staging:
-    uses: ./.github/workflows/oci_plan_apply.yaml
+  oci-ephemeral-staging:
+    uses: ./.github/workflows/oci.yaml
     with:
-      ENV_NAME: staging
+      ENV_NAME_PLAN: staging
+      ENV_NAME_APPLY: staging
       TERRAFORM_DIRECTORY: ./oci/ephemeral
       OCI_REGION: eu-frankfurt-1
     secrets: inherit
 
-  oci-persistent-plan-staging:
-    uses: ./.github/workflows/oci_plan_apply.yaml
+  oci-persistent-staging:
+    needs: oci-ephemeral-staging
+    uses: ./.github/workflows/oci.yaml
     with:
-      ENV_NAME: staging
+      ENV_NAME_PLAN: staging
+      ENV_NAME_APPLY: staging
       TERRAFORM_DIRECTORY: ./oci/persistent
       OCI_REGION: eu-frankfurt-1
     secrets: inherit
 
   status:
-    needs: [aws-ephemeral-plan-staging, oci-ephemeral-plan-staging, oci-persistent-plan-staging]
+    needs: [aws-ephemeral-staging, oci-ephemeral-staging, oci-persistent-staging]
     uses: retroofan/devops-project-cicd/.github/workflows/status.yaml@main
     if: always()
     with:
