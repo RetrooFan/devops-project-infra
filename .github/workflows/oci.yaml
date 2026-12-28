@@ -37,7 +37,7 @@ jobs:
       TERRAFORM_FILE_VALUES: |
         {
           "region": "${{ inputs.OCI_REGION }}",
-          "compartment_ocid": "${{ vars.OCI_TENANCY_OCID }}",
+          "compartment_ocid": "${{ secrets.OCI_TENANCY_OCID }}",
           "env_name": "${{ inputs.ENV_NAME_APPLY }}",
           "main_vcn_prefix": "${{ vars.MAIN_VCN_PREFIX }}"
         }
