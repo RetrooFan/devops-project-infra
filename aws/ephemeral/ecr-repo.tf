@@ -26,7 +26,7 @@ resource "aws_ecr_lifecycle_policy" "devops_project" {
           tagStatus      = "tagged"
           tagPatternList = ["*"]
           countType      = "imageCountMoreThan"
-          countNumber    = 1
+          countNumber    = 2
         }
         action = {
           type = "expire"
@@ -38,7 +38,7 @@ resource "aws_ecr_lifecycle_policy" "devops_project" {
           tagStatus   = "untagged"
           countType   = "sinceImagePushed"
           countUnit   = "days"
-          countNumber = 1
+          countNumber = 0
         }
         action = {
           type = "expire"
