@@ -20,9 +20,9 @@ resource "aws_ecr_lifecycle_policy" "devops_project" {
         rulePriority = 1
         selection = {
           tagStatus      = "tagged"
-          tagPatternList = ["*"]
+          tagPatternList = ["v*"]
           countType      = "imageCountMoreThan"
-          countNumber    = 2
+          countNumber    = 5
         }
         action = {
           type = "expire"
@@ -31,7 +31,19 @@ resource "aws_ecr_lifecycle_policy" "devops_project" {
       {
         rulePriority = 2
         selection = {
-          tagStatus   = "untagged"
+          tagStatus      = "tagged"
+          tagPatternList = ["sha-*"]
+          countType      = "imageCountMoreThan"
+          countNumber    = 5
+        }
+        action = {
+          type = "expire"
+        }
+      },
+      {
+        rulePriority = 3
+        selection = {
+          tagStatus   = "any"
           countType   = "sinceImagePushed"
           countUnit   = "days"
           countNumber = 1
