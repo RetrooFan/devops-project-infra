@@ -1,7 +1,7 @@
 resource "aws_ecr_repository" "devops_project" {
   count = var.env_name == "prod" ? 1 : 0
 
-  name                 = var.repository_name
+  name                 = "${var.repository_name}-${var.env_name}"
   image_tag_mutability = "IMMUTABLE"
 
   image_scanning_configuration {
