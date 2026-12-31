@@ -32,18 +32,14 @@ jobs:
       OCI_OIDC_CLIENT_IDENTIFIER: ${{ secrets.OCI_OIDC_CLIENT_IDENTIFIER }}
       OCI_NAMESPACE: ${{ secrets.OCI_NAMESPACE }}
       BACKEND_FILE_VALUES: |
-        {
-          "bucket": "${{ vars.BUCKET_NAME }}-${{ inputs.ENV_NAME_APPLY }}",
+        { "bucket": "${{ vars.BUCKET_NAME }}-${{ inputs.ENV_NAME_APPLY }}",
           "namespace": "${{ secrets.OCI_NAMESPACE }}",
-          "region": "${{ inputs.OCI_REGION }}"
-        }
+          "region": "${{ inputs.OCI_REGION }}" }
       TERRAFORM_FILE_VALUES: |
-        {
-          "region": "${{ inputs.OCI_REGION }}",
+        { "region": "${{ inputs.OCI_REGION }}",
           "compartment_ocid": "${{ secrets.OCI_TENANCY_OCID }}",
           "env_name": "${{ inputs.ENV_NAME_APPLY }}",
-          "main_vcn_prefix": "${{ vars.MAIN_VCN_PREFIX }}"
-        }
+          "main_vcn_prefix": "${{ vars.MAIN_VCN_PREFIX }}" }
 
   oci-apply:
     needs: oci-plan
